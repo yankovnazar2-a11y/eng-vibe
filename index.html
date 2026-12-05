@@ -5,349 +5,185 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ENG Vibe</title>
   <style>
-    :root {
-      --bg: #0d0f12;
-      --card: #161a21;
-      --card2: #1d222c;
-      --border: #2a303d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #6366f1;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
+      background: #0d0f12;
+      color: #f3f4f6;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      padding: 12px;
+      justify-content: center;
+      padding: 16px;
     }
-    .app {
+    .wrap {
       width: 100%;
-      max-width: 640px;
+      max-width: 480px;
+      background: #15181f;
+      border: 1px solid #262b36;
+      border-radius: 18px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
+      gap: 10px;
+      font-size: 13px;
+      color: #9ca3af;
     }
-    .brand {
+    .top-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    .badge {
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      border: 1px solid rgba(99, 102, 241, 0.45);
-      padding: 3px 9px;
-      border-radius: 999px;
+    .btn-sm {
+      background: #1e232d;
+      color: #e5e7eb;
+      border: 1px solid #303746;
+      border-radius: 9px;
+      padding: 6px 10px;
       font-size: 12px;
-      font-weight: 700;
-    }
-    .sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    button {
-      background: var(--card2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    button:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-ok {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #86efac;
-    }
-    .btn-bad {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-val { font-size: 16px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; color: var(--muted); }
-    .filters {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .cat-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn-sm:active { transform: scale(0.98); }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 16px;
+      background: #101318;
+      border: 1px solid #222732;
+      border-radius: 14px;
+      padding: 24px 16px;
       text-align: center;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .tag {
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--card2);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 8px;
-      text-transform: uppercase;
-    }
     .word {
-      font-size: clamp(28px, 7vw, 44px);
+      font-size: clamp(28px, 7.5vw, 42px);
       font-weight: 800;
       line-height: 1.15;
       word-break: break-word;
-      margin-top: 4px;
     }
-    .ru-read-box {
-      display: inline-block;
-      margin: 0 auto;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
-      border-radius: 10px;
-      padding: 5px 12px;
-      font-size: 17px;
+    .reading {
+      font-size: 18px;
       font-weight: 700;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px;
+      padding: 4px 12px;
     }
-    .ru-read-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .example {
-      font-size: 14px;
-      color: #d1d5db;
-      line-height: 1.4;
-    }
-    .translation-box {
-      margin-top: 6px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--card2);
-      border: 1px solid var(--border);
-      display: none;
-    }
-    .translation-box.open { display: block; }
-    .translation-text {
-      font-size: 20px;
+    .translation {
+      font-size: 21px;
       font-weight: 700;
       color: #86efac;
-    }
-    .example-ru {
-      font-size: 13px;
-      color: var(--muted);
       margin-top: 4px;
-    }
-    .quiz {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    @media (min-width: 520px) {
-      .quiz { grid-template-columns: 1fr 1fr; }
-    }
-    .quiz-btn {
-      text-align: left;
-      padding: 12px;
-      line-height: 1.3;
-    }
-    .quiz-btn.ok {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--ok);
-      color: #bbf7d0;
-    }
-    .quiz-btn.bad {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--bad);
-      color: #fecaca;
-    }
-    .rate-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-    .notice {
-      font-size: 12px;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 10px;
-      padding: 8px 12px;
       display: none;
     }
-    .notice.show { display: block; }
+    .translation.show { display: block; }
+    .example {
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.45;
+      max-width: 100%;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #303746;
+      background: #1e232d;
+      color: #f9fafb;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: #4f46e5;
+      border-color: #6366f1;
+    }
+    .btn:active { transform: scale(0.98); }
+    .err {
+      font-size: 12px;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 16px;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div id="notice" class="notice"></div>
-
+  <div class="wrap">
     <div class="top">
-      <div class="brand">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong>ENG Vibe</strong>
-            <span id="badge-count" class="badge">0 слов</span>
-          </div>
-          <div id="sub-status" class="sub">Инициализация...</div>
-        </div>
+      <span>ENG Vibe · <strong id="count">0</strong> слов</span>
+      <div class="top-right">
+        <button id="speakBtn" class="btn-sm" type="button">🔊 Звук</button>
+        <button id="reloadBtn" class="btn-sm" type="button">Обновить</button>
       </div>
-      <div class="actions">
-        <button id="mode-btn">Режим: Квиз</button>
-        <button id="sync-btn">Обновить JSON</button>
-        <button id="reset-btn">Сброс</button>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><div id="st-total" class="stat-val">0</div><div class="stat-lbl">Всего</div></div>
-      <div class="stat"><div id="st-learned" class="stat-val">0</div><div class="stat-lbl">Выучено</div></div>
-      <div class="stat"><div id="st-streak" class="stat-val">1</div><div class="stat-lbl">Серия</div></div>
-      <div class="stat"><div id="st-session" class="stat-val">0</div><div class="stat-lbl">За сессию</div></div>
-    </div>
-
-    <div class="filters">
-      <button class="cat-btn active" data-cat="all">Все</button>
-      <button class="cat-btn" data-cat="new">Новые</button>
-      <button class="cat-btn" data-cat="hard">Сложные</button>
-      <button class="cat-btn" data-cat="learned">Выученные</button>
-      <button id="auto-btn" style="margin-left:auto;">🔊 Авто: ВКЛ</button>
     </div>
 
     <div class="card">
-      <div class="card-top">
-        <span id="card-tag" class="tag">слово</span>
-        <button id="speak-btn">🔊 Озвучить</button>
-      </div>
-
-      <div id="card-word" class="word">Loading...</div>
-      <div class="ru-read-lbl">Читается по-русски</div>
-      <div id="card-ru-read" class="ru-read-box">—</div>
-      <div id="card-example" class="example"></div>
-
-      <div id="translation-box" class="translation-box">
-        <div id="card-translation" class="translation-text"></div>
-        <div id="card-example-ru" class="example-ru"></div>
-      </div>
+      <div id="word" class="word">...</div>
+      <div id="reading" class="reading">—</div>
+      <div id="translation" class="translation"></div>
+      <div id="example" class="example"></div>
     </div>
 
-    <div id="quiz-box" class="quiz"></div>
-
-    <div class="rate-row">
-      <button id="hard-btn" class="btn-bad">Сложно</button>
-      <button id="show-btn" class="btn-primary">Перевод</button>
-      <button id="easy-btn" class="btn-ok">Знаю</button>
+    <div class="controls">
+      <button id="showBtn" class="btn" type="button">Перевод</button>
+      <button id="nextBtn" class="btn primary" type="button">Дальше</button>
     </div>
+
+    <div id="err" class="err"></div>
   </div>
 
   <script>
     const WORDS_URL = './words.json';
-    const LS_WORDS = 'eng_vibe_v2_words';
-    const LS_META = 'eng_vibe_v2_meta';
+    let words = [];
+    let current = null;
 
-    const FALLBACK = [
-      { id: 'f1', word: 'understand', translation: 'понимать', example_en: 'I understand you.', example_ru: 'Я тебя понимаю.', category: 'base' },
-      { id: 'f2', word: 'know', translation: 'знать', example_en: 'I know this.', example_ru: 'Я это знаю.', category: 'base' },
-      { id: 'f3', word: 'want', translation: 'хотеть', example_en: 'I want coffee.', example_ru: 'Я хочу кофе.', category: 'base' },
-      { id: 'f4', word: 'need', translation: 'нужно, нуждаться', example_en: 'I need time.', example_ru: 'Мне нужно время.', category: 'base' },
-      { id: 'f5', word: 'think', translation: 'думать, считать', example_en: 'I think so.', example_ru: 'Я так думаю.', category: 'base' },
-      { id: 'f6', word: 'improve', translation: 'улучшать', example_en: 'Practice helps improve.', example_ru: 'Практика помогает улучшить.', category: 'base' }
-    ];
-
-    const state = {
-      words: [],
-      current: null,
-      category: 'all',
-      mode: 'quiz',
-      autoSpeak: true,
-      streak: 1,
-      session: 0,
-      lastDay: null
-    };
-
-    function showNotice(msg) {
-      const el = document.getElementById('notice');
-      if (!msg) {
-        el.textContent = '';
-        el.classList.remove('show');
-        return;
-      }
-      el.textContent = msg;
-      el.classList.add('show');
-    }
-
-    function toRussianReading(word) {
-      const w = String(word || '').toLowerCase().trim();
+    function toRuReading(rawWord) {
+      const w = String(rawWord || '').toLowerCase().trim();
       if (!w) return '—';
-      const dict = {
+
+      const exact = {
         understand: 'андерстэ́нд',
         know: 'ноу',
         want: 'уо́нт',
         need: 'нид',
         think: 'синк',
+        feel: 'фил',
+        like: 'лайк',
+        love: 'лав',
+        hate: 'хэйт',
+        help: 'хэлп',
+        work: 'уо́рк',
+        live: 'лив',
+        stay: 'стэй',
+        move: 'мув',
+        walk: 'уо́к',
+        run: 'ран',
+        sit: 'сит',
+        stand: 'стэнд',
+        look: 'лук',
+        see: 'си',
+        hear: 'хир',
+        listen: 'ли́сн',
+        speak: 'спик',
+        talk: 'то́к',
         improve: 'импру́в',
-        schedule: 'шэ́дьюл',
-        thorough: 'со́роу',
         actually: 'э́кчуэли',
         decision: 'диси́жн'
       };
-      if (dict[w]) return dict[w];
+      if (exact[w]) return exact[w];
 
       return w
         .replace(/tion\b/g, 'шн')
@@ -377,96 +213,6 @@
         .replace(/(.)\1+/g, '$1');
     }
 
-    function normalizeItem(raw, prev) {
-      const word = String(raw.word || raw.en || raw.term || (prev && prev.word) || '').trim();
-      const translation = String(raw.translation || raw.ru || raw.meaning || (prev && prev.translation) || '').trim();
-      const ruReading = String(raw.ruReading || raw.reading || (prev && prev.ruReading) || '').trim() || toRussianReading(word);
-      const example_en = String(raw.example_en || raw.example || (prev && prev.example_en) || '').trim();
-      const example_ru = String(raw.example_ru || raw.exampleRu || (prev && prev.example_ru) || '').trim();
-      const category = String(raw.category || raw.tag || raw.level || (prev && prev.category) || 'словарь').trim();
-
-      return {
-        id: (prev && prev.id) || raw.id || (word.toLowerCase() + '_' + Math.random().toString(36).slice(2, 7)),
-        word,
-        translation,
-        ruReading,
-        example_en,
-        example_ru,
-        category,
-        status: (prev && prev.status) || 'new',
-        reps: (prev && prev.reps) || 0
-      };
-    }
-
-    function mergeWords(existing, incoming) {
-      const map = new Map();
-      for (const item of existing) {
-        if (item && item.word) map.set(String(item.word).toLowerCase(), normalizeItem(item, item));
-      }
-      for (const item of incoming) {
-        if (item && item.word) {
-          const key = String(item.word).trim().toLowerCase();
-          map.set(key, normalizeItem(item, map.get(key)));
-        }
-      }
-      return Array.from(map.values());
-    }
-
-    function saveAll() {
-      try {
-        localStorage.setItem(LS_WORDS, JSON.stringify(state.words));
-        localStorage.setItem(LS_META, JSON.stringify({
-          category: state.category,
-          mode: state.mode,
-          autoSpeak: state.autoSpeak,
-          streak: state.streak,
-          session: state.session,
-          lastDay: state.lastDay
-        }));
-      } catch (e) {}
-    }
-
-    function loadAll() {
-      try {
-        const metaRaw = localStorage.getItem(LS_META);
-        if (metaRaw) {
-          const m = JSON.parse(metaRaw);
-          if (m.category) state.category = m.category;
-          if (m.mode) state.mode = m.mode;
-          if (typeof m.autoSpeak === 'boolean') state.autoSpeak = m.autoSpeak;
-          if (m.streak) state.streak = m.streak;
-          if (m.session) state.session = m.session;
-          if (m.lastDay) state.lastDay = m.lastDay;
-        }
-      } catch (e) {}
-
-      try {
-        const wordsRaw = localStorage.getItem(LS_WORDS);
-        const parsed = wordsRaw ? JSON.parse(wordsRaw) : [];
-        state.words = Array.isArray(parsed) && parsed.length > 0
-          ? mergeWords([], parsed)
-          : mergeWords([], FALLBACK);
-      } catch (e) {
-        state.words = mergeWords([], FALLBACK);
-      }
-    }
-
-    function updateUI() {
-      const total = state.words.length;
-      const learned = state.words.filter(w => w.status === 'learned').length;
-      document.getElementById('badge-count').textContent = total + ' слов';
-      document.getElementById('st-total').textContent = total;
-      document.getElementById('st-learned').textContent = learned;
-      document.getElementById('st-streak').textContent = state.streak;
-      document.getElementById('st-session').textContent = state.session;
-      document.getElementById('mode-btn').textContent = 'Режим: ' + (state.mode === 'quiz' ? 'Квиз' : 'Карточка');
-      document.getElementById('auto-btn').textContent = state.autoSpeak ? '🔊 Авто: ВКЛ' : '🔇 Авто: ВЫКЛ';
-
-      document.querySelectorAll('.cat-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.cat === state.category);
-      });
-    }
-
     function speak(text) {
       if (!('speechSynthesis' in window) || !text) return;
       try {
@@ -478,140 +224,69 @@
       } catch (e) {}
     }
 
-    function renderQuiz() {
-      const box = document.getElementById('quiz-box');
-      box.innerHTML = '';
-      if (state.mode !== 'quiz' || !state.current || state.words.length < 2) return;
+    function renderCard() {
+      if (!current) return;
+      const w = current.word || current.en || current.term || '';
+      const tr = current.translation || current.ru || current.meaning || '';
+      const read = current.ruReading || current.reading || toRuReading(w);
+      const exEn = current.example_en || current.example || '';
+      const exRu = current.example_ru || current.exampleRu || '';
 
-      const others = state.words
-        .filter(w => w.id !== state.current.id && w.translation && w.translation !== state.current.translation)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
+      document.getElementById('count').textContent = words.length;
+      document.getElementById('word').textContent = w;
+      document.getElementById('reading').textContent = read;
 
-      const choices = [state.current, ...others].sort(() => Math.random() - 0.5);
-      for (const ch of choices) {
-        const btn = document.createElement('button');
-        btn.className = 'quiz-btn';
-        btn.textContent = ch.translation;
-        btn.onclick = () => {
-          const right = ch.id === state.current.id;
-          btn.classList.add(right ? 'ok' : 'bad');
-          document.getElementById('translation-box').classList.add('open');
-          rateCard(right ? 'easy' : 'hard', false);
-        };
-        box.appendChild(btn);
-      }
+      const trEl = document.getElementById('translation');
+      trEl.textContent = tr;
+      trEl.classList.remove('show');
+
+      document.getElementById('example').textContent = [exEn, exRu].filter(Boolean).join(' — ');
     }
 
-    function pickCard(shouldSpeak) {
-      const filtered = state.category === 'all'
-        ? state.words
-        : state.words.filter(w => w.status === state.category);
-      const pool = filtered.length > 0 ? filtered : state.words;
-      if (!pool.length) return;
-
-      const nextPool = pool.length > 1 && state.current
-        ? pool.filter(w => w.id !== state.current.id)
-        : pool;
-      state.current = nextPool[Math.floor(Math.random() * nextPool.length)];
-
-      document.getElementById('card-tag').textContent = state.current.category + ' · ' + state.current.status;
-      document.getElementById('card-word').textContent = state.current.word;
-      document.getElementById('card-ru-read').textContent = state.current.ruReading;
-      document.getElementById('card-example').textContent = state.current.example_en ? '«' + state.current.example_en + '»' : '';
-      document.getElementById('card-translation').textContent = state.current.translation || '—';
-      document.getElementById('card-example-ru').textContent = state.current.example_ru || '';
-      document.getElementById('translation-box').classList.remove('open');
-
-      renderQuiz();
-      if (shouldSpeak && state.autoSpeak) speak(state.current.word);
+    function nextCard() {
+      if (!words.length) return;
+      const pool = words.length > 1 && current ? words.filter(item => item !== current) : words;
+      current = pool[Math.floor(Math.random() * pool.length)];
+      renderCard();
+      speak(current.word || current.en || current.term || '');
     }
 
-    function rateCard(rating, goNext) {
-      if (!state.current) return;
-      const item = state.words.find(w => w.id === state.current.id);
-      if (item) {
-        item.reps = (item.reps || 0) + 1;
-        item.status = rating === 'easy' && item.reps >= 2 ? 'learned' : (rating === 'hard' ? 'hard' : item.status);
-      }
-      const today = new Date().toISOString().slice(0, 10);
-      if (state.lastDay !== today) {
-        state.streak += 1;
-        state.lastDay = today;
-      }
-      state.session += 1;
-      saveAll();
-      updateUI();
-      if (goNext) pickCard(true);
-    }
-
-    async function syncWords() {
-      const sub = document.getElementById('sub-status');
-      sub.textContent = 'Загрузка words.json...';
+    async function loadWords() {
+      const errEl = document.getElementById('err');
+      errEl.textContent = '';
       try {
-        const res = await fetch(WORDS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        const data = JSON.parse(text);
-        if (!Array.isArray(data) || data.length === 0) throw new Error('Пустой массив в words.json');
-
-        state.words = mergeWords(state.words, data);
-        saveAll();
-        updateUI();
-        showNotice('');
-        sub.textContent = 'Словарь загружен (' + state.words.length + ' слов)';
-        if (!state.current || state.current.word === 'Loading...') pickCard(false);
-      } catch (err) {
-        sub.textContent = 'Ошибка загрузки words.json';
-        showNotice('Не удалось загрузить words.json: ' + (err && err.message ? err.message : 'ошибка'));
+        const res = await fetch(`${WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) throw new Error('Пустой words.json');
+        words = data;
+        document.getElementById('count').textContent = words.length;
+        nextCard();
+      } catch (e) {
+        errEl.textContent = `Ошибка words.json: ${e.message}`;
       }
     }
 
-    document.getElementById('show-btn').onclick = () => {
-      document.getElementById('translation-box').classList.toggle('open');
+    document.getElementById('showBtn').onclick = () => {
+      document.getElementById('translation').classList.toggle('show');
     };
-    document.getElementById('easy-btn').onclick = () => rateCard('easy', true);
-    document.getElementById('hard-btn').onclick = () => rateCard('hard', true);
-    document.getElementById('speak-btn').onclick = () => {
-      if (state.current) speak(state.current.word);
+    document.getElementById('nextBtn').onclick = nextCard;
+    document.getElementById('speakBtn').onclick = () => {
+      if (current) speak(current.word || current.en || current.term || '');
     };
-    document.getElementById('auto-btn').onclick = () => {
-      state.autoSpeak = !state.autoSpeak;
-      saveAll();
-      updateUI();
-    };
-    document.getElementById('mode-btn').onclick = () => {
-      state.mode = state.mode === 'quiz' ? 'flip' : 'quiz';
-      saveAll();
-      updateUI();
-      renderQuiz();
-    };
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.onclick = () => {
-        state.category = btn.dataset.cat;
-        saveAll();
-        updateUI();
-        pickCard(true);
-      };
-    });
-    document.getElementById('sync-btn').onclick = () => syncWords();
-    document.getElementById('reset-btn').onclick = () => {
-      localStorage.removeItem(LS_WORDS);
-      localStorage.removeItem(LS_META);
-      state.words = mergeWords([], FALLBACK);
-      state.streak = 1;
-      state.session = 0;
-      state.lastDay = null;
-      saveAll();
-      updateUI();
-      pickCard(false);
-      syncWords();
-    };
+    document.getElementById('reloadBtn').onclick = loadWords;
 
-    loadAll();
-    updateUI();
-    pickCard(false);
-    syncWords();
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        document.getElementById('translation').classList.toggle('show');
+      } else if (e.code === 'ArrowRight' || e.code === 'Enter') {
+        e.preventDefault();
+        nextCard();
+      }
+    });
+
+    loadWords();
   </script>
 </body>
 </html>
