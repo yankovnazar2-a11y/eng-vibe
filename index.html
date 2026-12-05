@@ -201,15 +201,15 @@
       <!-- Card Center -->
       <div id="card-body-click" class="my-auto py-4 text-center flex flex-col items-center justify-center cursor-pointer select-none">
         <h2 id="card-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white break-words max-w-full">
-          need
+          new
         </h2>
         <p id="card-note" class="mt-1.5 text-xs sm:text-sm font-mono text-gray-400">
-          [niːd] • нид
+          [njuː] • нью
         </p>
 
         <div id="card-translation-box" class="hidden mt-4 pt-3 border-t border-[#262b36] w-full">
           <p id="card-translation" class="text-xl sm:text-2xl font-bold text-emerald-400">
-            нуждаться, нужно
+            новый
           </p>
         </div>
 
@@ -608,10 +608,10 @@
       { id: 'm40', word: 'rent free', note: '[rent friː] • рент фри', translation: 'засело в голове, не выходит из мыслей', example_en: 'This song has been living in my head rent free.', example_ru: 'Этот трек поселился у меня в голове и не выходит.', category: 'meme' }
     ];
 
-    const STORAGE_KEY_WORDS = 'eng_vibe_words_v2';
-    const STORAGE_KEY_META = 'eng_vibe_meta_v2';
-    const LEGACY_WORDS_KEY = 'eng_vibe_words_v1';
-    const LEGACY_META_KEY = 'eng_vibe_meta_v1';
+    const STORAGE_KEY_WORDS = 'eng_vibe_words_v3';
+    const STORAGE_KEY_META = 'eng_vibe_meta_v3';
+    const OLD_WORDS_KEYS = ['eng_vibe_words_v2', 'eng_vibe_words_v1'];
+    const OLD_META_KEYS = ['eng_vibe_meta_v2', 'eng_vibe_meta_v1'];
 
     const CATEGORY_META = {
       lvl1: { label: 'LVL 1 • СТАРТ', badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25', pillActive: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30', shortIcon: '🌱' },
@@ -665,6 +665,8 @@
     };
 
     function sanitizeNote(rawNote, starterMatch) {
+      if (starterMatch?.note) return starterMatch.note;
+
       const cleaned = String(rawNote || '')
         .replace(/фразовый глагол/gi, '')
         .replace(/устойчивая фраза/gi, '')
@@ -698,13 +700,12 @@
         .replace(/\s{2,}/g, ' ')
         .trim();
 
-      if (cleaned) return cleaned;
-      return starterMatch?.note || '';
+      return cleaned;
     }
 
     function normalizeWord(item, starterMatch = null) {
       return {
-        id: item.id || ('w_' + Math.random().toString(36).slice(2, 9)),
+        id: starterMatch?.id || item.id || ('w_' + Math.random().toString(36).slice(2, 9)),
         word: String(item.word || '').trim(),
         note: sanitizeNote(item.note, starterMatch),
         translation: String(item.translation || '').trim(),
@@ -716,6 +717,14 @@
       };
     }
 
+    function readFirstStorage(keys) {
+      for (const k of keys) {
+        const val = localStorage.getItem(k);
+        if (val) return val;
+      }
+      return null;
+    }
+
     function initApp() {
       loadData();
       updateStatsUI();
@@ -725,7 +734,7 @@
 
     function loadData() {
       try {
-        const rawWords = localStorage.getItem(STORAGE_KEY_WORDS) || localStorage.getItem(LEGACY_WORDS_KEY);
+        const rawWords = readFirstStorage([STORAGE_KEY_WORDS, ...OLD_WORDS_KEYS]);
         const starterNormalized = STARTER_WORDS.map(w => normalizeWord(w, w));
         const starterByWord = new Map(starterNormalized.map(w => [w.word.toLowerCase(), w]));
 
@@ -763,7 +772,7 @@
 
         saveWords();
 
-        const rawMeta = localStorage.getItem(STORAGE_KEY_META) || localStorage.getItem(LEGACY_META_KEY);
+        const rawMeta = readFirstStorage([STORAGE_KEY_META, ...OLD_META_KEYS]);
         if (rawMeta) {
           const meta = JSON.parse(rawMeta);
           state.streak = Number.isFinite(meta.streak) && meta.streak > 0 ? meta.streak : 1;
@@ -772,6 +781,7 @@
           state.mode = ['quiz', 'flip'].includes(meta.mode) ? meta.mode : 'quiz';
           state.autoSpeak = Boolean(meta.autoSpeak);
           state.sessionCount = Number.isFinite(meta.sessionCount) && meta.sessionCount >= 0 ? meta.sessionCount : 0;
+          saveMeta();
         }
       } catch (e) {
         state.words = STARTER_WORDS.map(w => normalizeWord(w, w));
