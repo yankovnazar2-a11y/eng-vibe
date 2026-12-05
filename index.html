@@ -1,763 +1,617 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ENG Vibe" />
-  <meta name="theme-color" content="#0d0f12" />
-
-  <title>ENG Vibe — Тренажёр слов</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            bg: '#0d0f12',
-            surface: '#15181e',
-            surface2: '#1c2028',
-            border: '#272c37',
-            accent: '#6366f1',
-            accent2: '#22c55e',
-            warn: '#f59e0b',
-            bad: '#ef4444',
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>ENG Vibe</title>
   <style>
+    :root {
+      --bg: #0d0f12;
+      --card: #161a21;
+      --card2: #1d222c;
+      --border: #2a303d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #0d0f12;
-      color: #f3f4f6;
+      margin: 0;
       min-height: 100dvh;
-      overscroll-behavior-y: contain;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
     }
-    .card-3d-wrap { perspective: 1200px; }
-    .card-3d {
-      transform-style: preserve-3d;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    .app {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .card-3d.is-flipped { transform: rotateY(180deg); }
-    .card-face {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
     }
-    .card-back { transform: rotateY(180deg); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-ok {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .btn-bad {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 16px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+    .word {
+      font-size: clamp(28px, 7vw, 44px);
+      font-weight: 800;
+      line-height: 1.15;
+      word-break: break-word;
+      margin-top: 4px;
+    }
+    .ru-read-box {
+      display: inline-block;
+      margin: 0 auto;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .ru-read-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .example {
+      font-size: 14px;
+      color: #d1d5db;
+      line-height: 1.4;
+    }
+    .translation-box {
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .translation-box.open { display: block; }
+    .translation-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #86efac;
+    }
+    .example-ru {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .quiz {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .quiz { grid-template-columns: 1fr 1fr; }
+    }
+    .quiz-btn {
+      text-align: left;
+      padding: 12px;
+      line-height: 1.3;
+    }
+    .quiz-btn.ok {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--ok);
+      color: #bbf7d0;
+    }
+    .quiz-btn.bad {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--bad);
+      color: #fecaca;
+    }
+    .rate-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .notice {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: none;
+    }
+    .notice.show { display: block; }
   </style>
 </head>
-<body class="flex flex-col min-h-dvh select-none">
+<body>
+  <div class="app">
+    <div id="notice" class="notice"></div>
 
-  <!-- Toast уведомления -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
-
-  <!-- Шапка -->
-  <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur border-b border-border px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-accent/20 border border-accent/40 flex items-center justify-center font-mono font-bold text-accent shrink-0">
-          EV
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm sm:text-base tracking-tight truncate">ENG Vibe</span>
-            <span id="total-words-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-surface2 border border-border text-gray-300">
-              0 слов
-            </span>
+    <div class="top">
+      <div class="brand">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>ENG Vibe</strong>
+            <span id="badge-count" class="badge">0 слов</span>
           </div>
-          <p id="status-sub" class="text-[11px] text-gray-400 truncate">Загрузка словаря...</p>
+          <div id="sub-status" class="sub">Инициализация...</div>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-mode-toggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface2 hover:bg-border/70 border border-border transition">
-          Квиз
-        </button>
-        <button id="btn-reload-json" title="Обновить words.json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface2 hover:bg-border/70 border border-border transition">
-          Обновить
-        </button>
-        <button id="btn-reset-progress" title="Сбросить прогресс" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface2 hover:bg-bad/20 hover:text-red-300 border border-border transition">
-          Сброс
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Панель статистики и фильтров -->
-  <section class="w-full max-w-2xl mx-auto px-4 pt-3 space-y-2.5">
-    <div class="grid grid-cols-4 gap-2 text-center">
-      <div class="bg-surface border border-border rounded-xl p-2">
-        <div id="stat-total" class="text-sm sm:text-base font-bold font-mono text-white">0</div>
-        <div class="text-[10px] text-gray-400">Всего слов</div>
-      </div>
-      <div class="bg-surface border border-border rounded-xl p-2">
-        <div id="stat-learned" class="text-sm sm:text-base font-bold font-mono text-emerald-400">0</div>
-        <div class="text-[10px] text-gray-400">Выучено</div>
-      </div>
-      <div class="bg-surface border border-border rounded-xl p-2">
-        <div id="stat-streak" class="text-sm sm:text-base font-bold font-mono text-amber-400">0</div>
-        <div class="text-[10px] text-gray-400">Серия</div>
-      </div>
-      <div class="bg-surface border border-border rounded-xl p-2">
-        <div id="stat-session" class="text-sm sm:text-base font-bold font-mono text-indigo-400">0</div>
-        <div class="text-[10px] text-gray-400">За сессию</div>
+      <div class="actions">
+        <button id="mode-btn">Режим: Квиз</button>
+        <button id="sync-btn">Обновить JSON</button>
+        <button id="reset-btn">Сброс</button>
       </div>
     </div>
 
-    <div class="flex items-center justify-between gap-2">
-      <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-        <button data-cat="all" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-accent text-white shrink-0">Все</button>
-        <button data-cat="new" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-surface2 text-gray-300 border border-border shrink-0">Новые</button>
-        <button data-cat="hard" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-surface2 text-gray-300 border border-border shrink-0">Сложные</button>
-        <button data-cat="learned" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-surface2 text-gray-300 border border-border shrink-0">Выученные</button>
+    <div class="stats">
+      <div class="stat"><div id="st-total" class="stat-val">0</div><div class="stat-lbl">Всего</div></div>
+      <div class="stat"><div id="st-learned" class="stat-val">0</div><div class="stat-lbl">Выучено</div></div>
+      <div class="stat"><div id="st-streak" class="stat-val">1</div><div class="stat-lbl">Серия</div></div>
+      <div class="stat"><div id="st-session" class="stat-val">0</div><div class="stat-lbl">За сессию</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="cat-btn active" data-cat="all">Все</button>
+      <button class="cat-btn" data-cat="new">Новые</button>
+      <button class="cat-btn" data-cat="hard">Сложные</button>
+      <button class="cat-btn" data-cat="learned">Выученные</button>
+      <button id="auto-btn" style="margin-left:auto;">🔊 Авто: ВКЛ</button>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span id="card-tag" class="tag">слово</span>
+        <button id="speak-btn">🔊 Озвучить</button>
       </div>
 
-      <button id="btn-autospeak" class="px-2.5 py-1 rounded-full text-xs font-medium bg-surface2 border border-border text-gray-300 shrink-0">
-        🔊 Авто: ВКЛ
-      </button>
-    </div>
-  </section>
+      <div id="card-word" class="word">Loading...</div>
+      <div class="ru-read-lbl">Читается по-русски</div>
+      <div id="card-ru-read" class="ru-read-box">—</div>
+      <div id="card-example" class="example"></div>
 
-  <!-- Основная карточка -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-4 flex flex-col justify-center">
-    <div class="card-3d-wrap w-full">
-      <div id="flashcard" class="card-3d relative w-full min-h-[290px] sm:min-h-[330px] cursor-pointer">
-
-        <!-- Лицевая сторона -->
-        <div class="card-face absolute inset-0 bg-surface border border-border rounded-2xl p-5 sm:p-7 flex flex-col justify-between shadow-xl">
-          <div class="flex items-center justify-between gap-2">
-            <span id="card-tag" class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-surface2 border border-border text-gray-300">
-              слово
-            </span>
-            <button id="btn-speak" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-accent/20 hover:bg-accent/30 text-indigo-300 border border-accent/40 transition">
-              🔊 Озвучить
-            </button>
-          </div>
-
-          <div class="my-auto text-center py-3">
-            <h1 id="card-word" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white break-words">
-              Loading...
-            </h1>
-
-            <!-- Как читается на русском -->
-            <div class="mt-3 inline-flex flex-col items-center gap-1">
-              <div class="text-xs uppercase tracking-wider text-gray-400">Читается по-русски</div>
-              <div id="card-ru-reading" class="text-lg sm:text-xl font-semibold text-amber-300 px-3.5 py-1 rounded-xl bg-amber-500/10 border border-amber-400/25">
-                —
-              </div>
-              <div id="card-ipa" class="text-xs font-mono text-gray-400 hidden"></div>
-            </div>
-
-            <p id="card-example" class="mt-3 text-xs sm:text-sm text-gray-400 italic max-w-lg mx-auto"></p>
-          </div>
-
-          <div class="text-center text-xs text-gray-500">
-            Нажми на карточку, чтобы увидеть перевод
-          </div>
-        </div>
-
-        <!-- Обратная сторона -->
-        <div class="card-face card-back absolute inset-0 bg-surface2 border border-accent/40 rounded-2xl p-5 sm:p-7 flex flex-col justify-between shadow-xl">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-accent/20 text-indigo-300 border border-accent/30">
-              Перевод
-            </span>
-            <span id="card-back-word" class="text-xs font-mono text-gray-300"></span>
-          </div>
-
-          <div class="my-auto text-center space-y-2 py-3">
-            <div id="card-translation" class="text-2xl sm:text-4xl font-bold text-white"></div>
-            <div id="card-back-reading" class="text-sm font-medium text-amber-300"></div>
-            <p id="card-back-example-ru" class="text-xs sm:text-sm text-gray-300 max-w-lg mx-auto"></p>
-          </div>
-
-          <div class="text-center text-xs text-gray-400">
-            Оцени знание слова ниже
-          </div>
-        </div>
-
+      <div id="translation-box" class="translation-box">
+        <div id="card-translation" class="translation-text"></div>
+        <div id="card-example-ru" class="example-ru"></div>
       </div>
     </div>
 
-    <!-- Варианты ответа для режима Квиз -->
-    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 hidden"></div>
+    <div id="quiz-box" class="quiz"></div>
 
-    <!-- Кнопки оценки / навигации -->
-    <div id="answer-controls" class="grid grid-cols-3 gap-2.5 mt-4">
-      <button id="btn-hard" class="py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-bad/15 hover:bg-bad/25 text-red-300 border border-bad/40 transition">
-        Сложно
-      </button>
-      <button id="btn-flip" class="py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-surface2 hover:bg-border text-gray-200 border border-border transition">
-        Перевернуть
-      </button>
-      <button id="btn-easy" class="py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-accent2/15 hover:bg-accent2/25 text-emerald-300 border border-accent2/40 transition">
-        Знаю
-      </button>
+    <div class="rate-row">
+      <button id="hard-btn" class="btn-bad">Сложно</button>
+      <button id="show-btn" class="btn-primary">Перевод</button>
+      <button id="easy-btn" class="btn-ok">Знаю</button>
     </div>
-  </main>
+  </div>
 
   <script>
-    const EXTERNAL_WORDS_URL = './words.json';
-    const STORAGE_KEY_WORDS = 'eng_vibe_words_v1';
-    const STORAGE_KEY_META = 'eng_vibe_meta_v1';
-    const STORAGE_KEY_JSON_CACHE = 'eng_vibe_json_cache_v1';
-    const OLD_WORDS_KEYS = ['engVibeWords', 'words_data', 'eng_words'];
-    const OLD_META_KEYS = ['engVibeMeta', 'meta_data'];
+    const WORDS_URL = './words.json';
+    const LS_WORDS = 'eng_vibe_v2_words';
+    const LS_META = 'eng_vibe_v2_meta';
 
-    const FALLBACK_WORDS = [
-      { word: 'vibe', translation: 'вайб, атмосфера, настроение', example: 'Good vibe in this room.' },
-      { word: 'actually', translation: 'на самом деле', example: 'Actually, I agree with you.' },
-      { word: 'decision', translation: 'решение', example: 'It was a tough decision.' },
-      { word: 'improve', translation: 'улучшать', example: 'Practice helps improve your English.' },
-      { word: 'challenge', translation: 'вызов, сложная задача', example: 'Learning a language is a fun challenge.' },
-      { word: 'habit', translation: 'привычка', example: 'Reading daily is a great habit.' },
-      { word: 'mention', translation: 'упоминать', example: 'Did she mention the time?' },
-      { word: 'available', translation: 'доступный, свободный', example: 'Are you available tomorrow?' },
-      { word: 'avoid', translation: 'избегать', example: 'Try to avoid mistakes.' },
-      { word: 'support', translation: 'поддержка, поддерживать', example: 'Thanks for your support.' },
-      { word: 'progress', translation: 'прогресс', example: 'You make steady progress.' },
-      { word: 'confidence', translation: 'уверенность', example: 'Speaking builds confidence.' }
+    const FALLBACK = [
+      { id: 'f1', word: 'understand', translation: 'понимать', example_en: 'I understand you.', example_ru: 'Я тебя понимаю.', category: 'base' },
+      { id: 'f2', word: 'know', translation: 'знать', example_en: 'I know this.', example_ru: 'Я это знаю.', category: 'base' },
+      { id: 'f3', word: 'want', translation: 'хотеть', example_en: 'I want coffee.', example_ru: 'Я хочу кофе.', category: 'base' },
+      { id: 'f4', word: 'need', translation: 'нужно, нуждаться', example_en: 'I need time.', example_ru: 'Мне нужно время.', category: 'base' },
+      { id: 'f5', word: 'think', translation: 'думать, считать', example_en: 'I think so.', example_ru: 'Я так думаю.', category: 'base' },
+      { id: 'f6', word: 'improve', translation: 'улучшать', example_en: 'Practice helps improve.', example_ru: 'Практика помогает улучшить.', category: 'base' }
     ];
 
     const state = {
       words: [],
-      currentCard: null,
-      isFlipped: false,
+      current: null,
       category: 'all',
       mode: 'quiz',
       autoSpeak: true,
       streak: 1,
-      sessionCount: 0,
-      lastStudyDate: null
+      session: 0,
+      lastDay: null
     };
 
-    function showToast(icon, message) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'flex items-center gap-2.5 bg-surface2 border border-border text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl';
-      el.innerHTML = `<span class="text-base shrink-0">${icon}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3600);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function readFirstStorage(keys) {
-      for (const k of keys) {
-        const val = localStorage.getItem(k);
-        if (val !== null && val !== undefined) return val;
+    function showNotice(msg) {
+      const el = document.getElementById('notice');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.remove('show');
+        return;
       }
-      return null;
+      el.textContent = msg;
+      el.classList.add('show');
     }
 
-    /**
-     * Генерирует понятную транскрипцию русскими буквами из английского слова,
-     * если в словаре не задано готовое поле ruReading / reading / transcription.
-     */
-    function buildRussianReading(englishWord) {
-      const clean = String(englishWord || '').toLowerCase().trim();
-      if (!clean) return '—';
-
-      const exactMap = {
-        vibe: 'вайб',
-        actually: 'э́кчуэли',
-        decision: 'дисѝжн',
-        improve: 'импрỳв',
-        challenge: 'чэ́линдж',
-        habit: 'хэ́бит',
-        mention: 'мэ́ншн',
-        available: 'эвэ́йлэбл',
-        avoid: 'эвóйд',
-        support: 'сэпóрт',
-        progress: 'прóугрэс',
-        confidence: 'кóнфидэнс',
+    function toRussianReading(word) {
+      const w = String(word || '').toLowerCase().trim();
+      if (!w) return '—';
+      const dict = {
+        understand: 'андерстэ́нд',
+        know: 'ноу',
+        want: 'уо́нт',
+        need: 'нид',
+        think: 'синк',
+        improve: 'импру́в',
         schedule: 'шэ́дьюл',
-        thorough: 'сóроу',
-        queue: 'кью',
-        subtle: 'сáтл',
-        chaos: 'кéйос',
-        colonel: 'кё́рнл',
-        hierarchy: 'хáйерарки',
-        entrepreneur: 'антрэпрэнё́р'
+        thorough: 'со́роу',
+        actually: 'э́кчуэли',
+        decision: 'диси́жн'
       };
-      if (exactMap[clean]) return exactMap[clean];
+      if (dict[w]) return dict[w];
 
-      let s = clean
-        .replace(/tion$/i, 'шн')
-        .replace(/sion$/i, 'жн')
-        .replace(/ture$/i, 'чер')
-        .replace(/ous$/i, 'ас')
-        .replace(/ful$/i, 'фл')
-        .replace(/less$/i, 'лес')
-        .replace(/ing$/i, 'инг')
-        .replace(/ed$/i, 'д')
+      return w
+        .replace(/tion\b/g, 'шн')
+        .replace(/sion\b/g, 'жн')
+        .replace(/ture\b/g, 'чер')
         .replace(/igh/g, 'ай')
-        .replace(/eigh/g, 'эй')
         .replace(/ph/g, 'ф')
         .replace(/sh/g, 'ш')
         .replace(/ch/g, 'ч')
         .replace(/th/g, 'с')
         .replace(/ck/g, 'к')
-        .replace(/qu/g, 'кв')
         .replace(/oo/g, 'у')
-        .replace(/ee/g, 'и')
-        .replace(/ea/g, 'и')
-        .replace(/ai/g, 'эй')
-        .replace(/ay/g, 'эй')
-        .replace(/oy/g, 'ой')
-        .replace(/oi/g, 'ой')
+        .replace(/ee|ea/g, 'и')
         .replace(/ou/g, 'ау')
         .replace(/ow/g, 'оу')
-        .replace(/au/g, 'о')
-        .replace(/aw/g, 'о')
         .replace(/a/g, 'а')
         .replace(/e/g, 'е')
         .replace(/i/g, 'и')
         .replace(/o/g, 'о')
         .replace(/u/g, 'а')
         .replace(/y/g, 'й')
-        .replace(/c/g, 'к')
-        .replace(/g/g, 'г')
-        .replace(/h/g, 'х')
-        .replace(/j/g, 'дж')
-        .replace(/k/g, 'к')
-        .replace(/l/g, 'л')
-        .replace(/m/g, 'м')
-        .replace(/n/g, 'н')
-        .replace(/p/g, 'п')
-        .replace(/q/g, 'к')
-        .replace(/r/g, 'р')
-        .replace(/s/g, 'с')
-        .replace(/t/g, 'т')
-        .replace(/v/g, 'в')
-        .replace(/w/g, 'у')
-        .replace(/x/g, 'кс')
-        .replace(/z/g, 'з');
-
-      s = s.replace(/(.)\1+/g, '$1');
-      return s || clean;
+        .replace(/b/g, 'б').replace(/c/g, 'к').replace(/d/g, 'д').replace(/f/g, 'ф')
+        .replace(/g/g, 'г').replace(/h/g, 'х').replace(/j/g, 'дж').replace(/k/g, 'к')
+        .replace(/l/g, 'л').replace(/m/g, 'м').replace(/n/g, 'н').replace(/p/g, 'п')
+        .replace(/q/g, 'к').replace(/r/g, 'р').replace(/s/g, 'с').replace(/t/g, 'т')
+        .replace(/v/g, 'в').replace(/w/g, 'у').replace(/x/g, 'кс').replace(/z/g, 'з')
+        .replace(/(.)\1+/g, '$1');
     }
 
-    function normalizeWordfunction normalizeWord(item, prev = {}) {
-      const wordText = String(item?.word ?? item?.en ?? item?.term ?? prev?.word ?? '').trim();
-      const translationText = String(item?.translation ?? item?.ru ?? item?.meaning ?? prev?.translation ?? '').trim();
-      const customReading = String(
-        item?.ruReading ?? item?.reading ?? item?.ru_reading ?? item?.phonetic_ru ?? prev?.ruReading ?? ''
-      ).trim();
-      const ipaText = String(item?.ipa ?? item?.phonetic ?? item?.transcription ?? prev?.ipa ?? '').trim();
-      const exampleEn = String(item?.example ?? item?.example_en ?? prev?.example ?? '').trim();
-      const exampleRu = String(item?.exampleRu ?? item?.example_ru ?? prev?.exampleRu ?? '').trim();
-      const tagText = String(item?.tag ?? item?.category ?? item?.level ?? prev?.tag ?? 'словарь').trim();
+    function normalizeItem(raw, prev) {
+      const word = String(raw.word || raw.en || raw.term || (prev && prev.word) || '').trim();
+      const translation = String(raw.translation || raw.ru || raw.meaning || (prev && prev.translation) || '').trim();
+      const ruReading = String(raw.ruReading || raw.reading || (prev && prev.ruReading) || '').trim() || toRussianReading(word);
+      const example_en = String(raw.example_en || raw.example || (prev && prev.example_en) || '').trim();
+      const example_ru = String(raw.example_ru || raw.exampleRu || (prev && prev.example_ru) || '').trim();
+      const category = String(raw.category || raw.tag || raw.level || (prev && prev.category) || 'словарь').trim();
 
       return {
-        id: prev.id || item?.id || `${wordText.toLowerCase()}_${Math.random().toString(36).slice(2, 7)}`,
-        word: wordText,
-        translation: translationText,
-        ruReading: customReading || buildRussianReading(wordText),
-        ipa: ipaText,
-        example: exampleEn,
-        exampleRu: exampleRu,
-        tag: tagText,
-        status: ['new', 'hard', 'learned'].includes(prev.status) ? prev.status : 'new',
-        reps: Number.isFinite(prev.reps) ? prev.reps : 0
+        id: (prev && prev.id) || raw.id || (word.toLowerCase() + '_' + Math.random().toString(36).slice(2, 7)),
+        word,
+        translation,
+        ruReading,
+        example_en,
+        example_ru,
+        category,
+        status: (prev && prev.status) || 'new',
+        reps: (prev && prev.reps) || 0
       };
     }
 
-    function mergeWordsList(baseWords, incomingCatalog) {
+    function mergeWords(existing, incoming) {
       const map = new Map();
-
-      for (const w of Array.isArray(baseWords) ? baseWords : []) {
-        if (!w || !w.word) continue;
-        const norm = normalizeWord(w, w);
-        map.set(norm.word.toLowerCase(), norm);
+      for (const item of existing) {
+        if (item && item.word) map.set(String(item.word).toLowerCase(), normalizeItem(item, item));
       }
-
-      for (const item of Array.isArray(incomingCatalog) ? incomingCatalog : []) {
-        if (!item || !item.word) continue;
-        const key = String(item.word).trim().toLowerCase();
-        const existing = map.get(key);
-        map.set(key, normalizeWord(item, existing || {}));
+      for (const item of incoming) {
+        if (item && item.word) {
+          const key = String(item.word).trim().toLowerCase();
+          map.set(key, normalizeItem(item, map.get(key)));
+        }
       }
-
       return Array.from(map.values());
     }
 
-    function loadInitialWords() {
+    function saveAll() {
       try {
-        const rawWords = readFirstStorage([STORAGE_KEY_WORDS, ...OLD_WORDS_KEYS]);
-        const cachedJson = localStorage.getItem(STORAGE_KEY_JSON_CACHE);
-        let catalog = FALLBACK_WORDS;
-
-        if (cachedJson) {
-          const parsedCache = JSON.parse(cachedJson);
-          if (Array.isArray(parsedCache) && parsedCache.length > 0) {
-            catalog = parsedCache;
-          }
-        }
-
-        const existingList = rawWords ? JSON.parse(rawWords) : [];
-        state.words = mergeWordsList(Array.isArray(existingList) ? existingList : [], catalog);
-        saveWords();
-      } catch (e) {
-        state.words = FALLBACK_WORDS.map(w => normalizeWord(w, w));
-      }
-    }
-
-    async function syncExternalWordsJson() {
-      const subEl = document.getElementById('status-sub');
-      try {
-        subEl.textContent = 'Синхронизация words.json...';
-        const response = await fetch(`${EXTERNAL_WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
-        if (!response.ok) {
-          showToast('⚠️', `HTTP ${response.status} при загрузке words.json`);
-          subEl.textContent = `Ошибка HTTP ${response.status}`;
-          return;
-        }
-        const rawText = await response.text();
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          showToast('⚠️', `Битый JSON в words.json: ${parseErr.message}`);
-          subEl.textContent = 'Ошибка синтаксиса в words.json';
-          return;
-        }
-        if (!Array.isArray(data) || data.length === 0) {
-          showToast('⚠️', 'words.json пустой или не массив');
-          subEl.textContent = 'words.json пуст';
-          return;
-        }
-
-        const prevCount = state.words.length;
-        localStorage.setItem(STORAGE_KEY_JSON_CACHE, JSON.stringify(data));
-        state.words = mergeWordsList(state.words, data);
-        saveWords();
-        updateStatsUI();
-
-        const addedDiff = state.words.length - prevCount;
-        if (addedDiff > 0) {
-          showToast('📥', `Загружено слов из words.json: +${addedDiff}`);
-        }
-        subEl.textContent = `Словарь синхронизирован (${state.words.length} слов)`;
-        if (!state.currentCard) pickNextCard();
-      } catch (err) {
-        showToast('⚠️', `Сеть/загрузка: ${err?.message || 'ошибка'}`);
-        subEl.textContent = 'Ошибка сети при загрузке words.json';
-      }
-    }
-
-    async function syncExternalWordsJson() {
-      const subEl = document.getElementById('status-sub');
-      try {
-        subEl.textContent = 'Синхронизация words.json...';
-        const response = await fetch(`${EXTERNAL_WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
-        if (!response.ok) {
-          showToast('⚠️', `Не удалось загрузить words.json (${response.status})`);
-          subEl.textContent = `Ошибка HTTP ${response.status} при загрузке words.json`;
-          return;
-        }
-        const data = await response.json();
-        if (!Array.isArray(data) || data.length === 0) {
-          showToast('⚠️', 'words.json пустой или не массив');
-          subEl.textContent = 'words.json пуст или некорректен';
-          return;
-        }
-
-        const prevCount = state.words.length;
-        localStorage.setItem(STORAGE_KEY_JSON_CACHE, JSON.stringify(data));
-        state.words = mergeWordsList(state.words, data);
-        saveWords();
-        updateStatsUI();
-
-        const addedDiff = state.words.length - prevCount;
-        if (addedDiff > 0) {
-          showToast('📥', `Загружено слов из words.json: +${addedDiff}`);
-        }
-        subEl.textContent = `Словарь синхронизирован (${state.words.length} слов)`;
-        if (!state.currentCard) pickNextCard();
-      } catch (err) {
-        showToast('⚠️', 'Ошибка загрузки/чтения words.json');
-        subEl.textContent = 'Ошибка чтения words.json';
-      }
-    }
-
-    function saveWords() {
-      try {
-        localStorage.setItem(STORAGE_KEY_WORDS, JSON.stringify(state.words));
-      } catch (e) {
-        showToast('⚠️', 'Не удалось сохранить словарь');
-      }
-    }
-
-    function loadLocalMeta() {
-      try {
-        const rawMeta = readFirstStorage([STORAGE_KEY_META, ...OLD_META_KEYS]);
-        if (rawMeta) {
-          const meta = JSON.parse(rawMeta);
-          state.streak = Number.isFinite(meta.streak) && meta.streak > 0 ? meta.streak : 1;
-          state.lastStudyDate = meta.lastStudyDate || null;
-          state.category = ['all', 'new', 'hard', 'learned'].includes(meta.category) ? meta.category : 'all';
-          state.mode = ['quiz', 'flip'].includes(meta.mode) ? meta.mode : 'quiz';
-          state.autoSpeak = typeof meta.autoSpeak === 'boolean' ? meta.autoSpeak : true;
-          state.sessionCount = Number.isFinite(meta.sessionCount) && meta.sessionCount >= 0 ? meta.sessionCount : 0;
-        }
-      } catch (e) {}
-      syncMetaUI();
-    }
-
-    function saveMeta() {
-      try {
-        localStorage.setItem(STORAGE_KEY_META, JSON.stringify({
-          streak: state.streak,
-          lastStudyDate: state.lastStudyDate,
+        localStorage.setItem(LS_WORDS, JSON.stringify(state.words));
+        localStorage.setItem(LS_META, JSON.stringify({
           category: state.category,
           mode: state.mode,
           autoSpeak: state.autoSpeak,
-          sessionCount: state.sessionCount
+          streak: state.streak,
+          session: state.session,
+          lastDay: state.lastDay
         }));
       } catch (e) {}
     }
 
-    function syncMetaUI() {
-      document.getElementById('btn-mode-toggle').textContent = state.mode === 'quiz' ? 'Квиз' : 'Переворот';
-      document.getElementById('btn-autospeak').textContent = state.autoSpeak ? '🔊 Авто: ВКЛ' : '🔇 Авто: ВЫКЛ';
+    function loadAll() {
+      try {
+        const metaRaw = localStorage.getItem(LS_META);
+        if (metaRaw) {
+          const m = JSON.parse(metaRaw);
+          if (m.category) state.category = m.category;
+          if (m.mode) state.mode = m.mode;
+          if (typeof m.autoSpeak === 'boolean') state.autoSpeak = m.autoSpeak;
+          if (m.streak) state.streak = m.streak;
+          if (m.session) state.session = m.session;
+          if (m.lastDay) state.lastDay = m.lastDay;
+        }
+      } catch (e) {}
 
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const active = btn.dataset.cat === state.category;
-        btn.className = active
-          ? 'cat-btn px-3 py-1 rounded-full text-xs font-medium bg-accent text-white shrink-0'
-          : 'cat-btn px-3 py-1 rounded-full text-xs font-medium bg-surface2 text-gray-300 border border-border shrink-0';
-      });
+      try {
+        const wordsRaw = localStorage.getItem(LS_WORDS);
+        const parsed = wordsRaw ? JSON.parse(wordsRaw) : [];
+        state.words = Array.isArray(parsed) && parsed.length > 0
+          ? mergeWords([], parsed)
+          : mergeWords([], FALLBACK);
+      } catch (e) {
+        state.words = mergeWords([], FALLBACK);
+      }
     }
 
-    function updateStatsUI() {
+    function updateUI() {
       const total = state.words.length;
       const learned = state.words.filter(w => w.status === 'learned').length;
+      document.getElementById('badge-count').textContent = total + ' слов';
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-learned').textContent = learned;
+      document.getElementById('st-streak').textContent = state.streak;
+      document.getElementById('st-session').textContent = state.session;
+      document.getElementById('mode-btn').textContent = 'Режим: ' + (state.mode === 'quiz' ? 'Квиз' : 'Карточка');
+      document.getElementById('auto-btn').textContent = state.autoSpeak ? '🔊 Авто: ВКЛ' : '🔇 Авто: ВЫКЛ';
 
-      document.getElementById('total-words-badge').textContent = `${total} слов`;
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-learned').textContent = learned;
-      document.getElementById('stat-streak').textContent = state.streak;
-      document.getElementById('stat-session').textContent = state.sessionCount;
-    }
-
-    function getFilteredWords() {
-      if (state.category === 'all') return state.words;
-      return state.words.filter(w => w.status === state.category);
-    }
-
-    function pickNextCard() {
-      const pool = getFilteredWords();
-      const source = pool.length > 0 ? pool : state.words;
-      if (!source.length) return;
-
-      const candidates = source.length > 1 && state.currentCard
-        ? source.filter(w => w.id !== state.currentCard.id)
-        : source;
-
-      state.currentCard = candidates[Math.floor(Math.random() * candidates.length)];
-      state.isFlipped = false;
-      document.getElementById('flashcard').classList.remove('is-flipped');
-      renderCard();
-      if (state.autoSpeak) speakWord(state.currentCard.word);
-    }
-
-    function renderCard() {
-      const card = state.currentCard;
-      if (!card) return;
-
-      document.getElementById('card-tag').textContent = `${card.tag} · ${card.status}`;
-      document.getElementById('card-word').textContent = card.word;
-      document.getElementById('card-ru-reading').textContent = card.ruReading || buildRussianReading(card.word);
-
-      const ipaEl = document.getElementById('card-ipa');
-      if (card.ipa) {
-        ipaEl.textContent = card.ipa;
-        ipaEl.classList.remove('hidden');
-      } else {
-        ipaEl.classList.add('hidden');
-      }
-
-      document.getElementById('card-example').textContent = card.example ? `«${card.example}»` : '';
-      document.getElementById('card-back-word').textContent = card.word;
-      document.getElementById('card-translation').textContent = card.translation;
-      document.getElementById('card-back-reading').textContent = `Читается: ${card.ruReading || buildRussianReading(card.word)}`;
-      document.getElementById('card-back-example-ru').textContent = card.exampleRu || '';
-
-      renderQuizOptions();
-    }
-
-    function renderQuizOptions() {
-      const quizWrap = document.getElementById('quiz-options');
-      if (state.mode !== 'quiz' || !state.currentCard || state.words.length < 2) {
-        quizWrap.classList.add('hidden');
-        quizWrap.innerHTML = '';
-        return;
-      }
-
-      quizWrap.classList.remove('hidden');
-      const distractors = state.words
-        .filter(w => w.id !== state.currentCard.id && w.translation !== state.currentCard.translation)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-
-      const options = [state.currentCard, ...distractors].sort(() => Math.random() - 0.5);
-      quizWrap.innerHTML = '';
-
-      options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'text-left p-3 rounded-xl bg-surface hover:bg-surface2 border border-border text-xs sm:text-sm font-medium text-gray-200 transition';
-        btn.textContent = opt.translation;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isCorrect = opt.id === state.currentCard.id;
-          if (isCorrect) {
-            btn.className = 'text-left p-3 rounded-xl bg-accent2/20 border border-accent2 text-emerald-200 text-xs sm:text-sm font-semibold';
-            rateCurrentCard('easy');
-          } else {
-            btn.className = 'text-left p-3 rounded-xl bg-bad/20 border border-bad text-red-200 text-xs sm:text-sm font-semibold';
-            state.isFlipped = true;
-            document.getElementById('flashcard').classList.add('is-flipped');
-            rateCurrentCard('hard', false);
-          }
-        });
-        quizWrap.appendChild(btn);
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === state.category);
       });
     }
 
-    function rateCurrentCard(rating, advance = true) {
-      if (!state.currentCard) return;
-      const item = state.words.find(w => w.id === state.currentCard.id);
-      if (item) {
-        item.reps = (item.reps || 0) + 1;
-        if (rating === 'easy') {
-          item.status = item.reps >= 2 ? 'learned' : 'hard';
-        } else {
-          item.status = 'hard';
-        }
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-      if (state.lastStudyDate !== today) {
-        state.streak += 1;
-        state.lastStudyDate = today;
-      }
-      state.sessionCount += 1;
-
-      saveWords();
-      saveMeta();
-      updateStatsUI();
-      if (advance) pickNextCard();
-    }
-
-    function speakWord(text) {
+    function speak(text) {
       if (!('speechSynthesis' in window) || !text) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
-    function bindEvents() {
-      document.getElementById('flashcard').addEventListener('click', () => {
-        state.isFlipped = !state.isFlipped;
-        document.getElementById('flashcard').classList.toggle('is-flipped', state.isFlipped);
-      });
+    function renderQuiz() {
+      const box = document.getElementById('quiz-box');
+      box.innerHTML = '';
+      if (state.mode !== 'quiz' || !state.current || state.words.length < 2) return;
 
-      document.getElementById('btn-flip').addEventListener('click', () => {
-        state.isFlipped = !state.isFlipped;
-        document.getElementById('flashcard').classList.toggle('is-flipped', state.isFlipped);
-      });
+      const others = state.words
+        .filter(w => w.id !== state.current.id && w.translation && w.translation !== state.current.translation)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
 
-      document.getElementById('btn-easy').addEventListener('click', () => rateCurrentCard('easy'));
-      document.getElementById('btn-hard').addEventListener('click', () => rateCurrentCard('hard'));
-
-      document.getElementById('btn-speak').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (state.currentCard) speakWord(state.currentCard.word);
-      });
-
-      document.getElementById('btn-autospeak').addEventListener('click', () => {
-        state.autoSpeak = !state.autoSpeak;
-        saveMeta();
-        syncMetaUI();
-      });
-
-      document.getElementById('btn-mode-toggle').addEventListener('click', () => {
-        state.mode = state.mode === 'quiz' ? 'flip' : 'quiz';
-        saveMeta();
-        syncMetaUI();
-        renderQuizOptions();
-      });
-
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.category = btn.dataset.cat;
-          saveMeta();
-          syncMetaUI();
-          pickNextCard();
-        });
-      });
-
-      document.getElementById('btn-reload-json').addEventListener('click', () => {
-        syncExternalWordsJson();
-      });
-
-      document.getElementById('btn-reset-progress').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY_WORDS);
-        localStorage.removeItem(STORAGE_KEY_META);
-        localStorage.removeItem(STORAGE_KEY_JSON_CACHE);
-        state.sessionCount = 0;
-        state.streak = 1;
-        state.lastStudyDate = null;
-        loadInitialWords();
-        updateStatsUI();
-        syncExternalWordsJson();
-        pickNextCard();
-        showToast('🔄', 'Прогресс сброшен, словарь перезагружен');
-      });
+      const choices = [state.current, ...others].sort(() => Math.random() - 0.5);
+      for (const ch of choices) {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-btn';
+        btn.textContent = ch.translation;
+        btn.onclick = () => {
+          const right = ch.id === state.current.id;
+          btn.classList.add(right ? 'ok' : 'bad');
+          document.getElementById('translation-box').classList.add('open');
+          rateCard(right ? 'easy' : 'hard', false);
+        };
+        box.appendChild(btn);
+      }
     }
 
-    async function initApp() {
-      loadLocalMeta();
-      loadInitialWords();
-      updateStatsUI();
-      bindEvents();
-      pickNextCard();
-      await syncExternalWordsJson();
+    function pickCard(shouldSpeak) {
+      const filtered = state.category === 'all'
+        ? state.words
+        : state.words.filter(w => w.status === state.category);
+      const pool = filtered.length > 0 ? filtered : state.words;
+      if (!pool.length) return;
+
+      const nextPool = pool.length > 1 && state.current
+        ? pool.filter(w => w.id !== state.current.id)
+        : pool;
+      state.current = nextPool[Math.floor(Math.random() * nextPool.length)];
+
+      document.getElementById('card-tag').textContent = state.current.category + ' · ' + state.current.status;
+      document.getElementById('card-word').textContent = state.current.word;
+      document.getElementById('card-ru-read').textContent = state.current.ruReading;
+      document.getElementById('card-example').textContent = state.current.example_en ? '«' + state.current.example_en + '»' : '';
+      document.getElementById('card-translation').textContent = state.current.translation || '—';
+      document.getElementById('card-example-ru').textContent = state.current.example_ru || '';
+      document.getElementById('translation-box').classList.remove('open');
+
+      renderQuiz();
+      if (shouldSpeak && state.autoSpeak) speak(state.current.word);
     }
 
-    initApp();
+    function rateCard(rating, goNext) {
+      if (!state.current) return;
+      const item = state.words.find(w => w.id === state.current.id);
+      if (item) {
+        item.reps = (item.reps || 0) + 1;
+        item.status = rating === 'easy' && item.reps >= 2 ? 'learned' : (rating === 'hard' ? 'hard' : item.status);
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastDay !== today) {
+        state.streak += 1;
+        state.lastDay = today;
+      }
+      state.session += 1;
+      saveAll();
+      updateUI();
+      if (goNext) pickCard(true);
+    }
+
+    async function syncWords() {
+      const sub = document.getElementById('sub-status');
+      sub.textContent = 'Загрузка words.json...';
+      try {
+        const res = await fetch(WORDS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Пустой массив в words.json');
+
+        state.words = mergeWords(state.words, data);
+        saveAll();
+        updateUI();
+        showNotice('');
+        sub.textContent = 'Словарь загружен (' + state.words.length + ' слов)';
+        if (!state.current || state.current.word === 'Loading...') pickCard(false);
+      } catch (err) {
+        sub.textContent = 'Ошибка загрузки words.json';
+        showNotice('Не удалось загрузить words.json: ' + (err && err.message ? err.message : 'ошибка'));
+      }
+    }
+
+    document.getElementById('show-btn').onclick = () => {
+      document.getElementById('translation-box').classList.toggle('open');
+    };
+    document.getElementById('easy-btn').onclick = () => rateCard('easy', true);
+    document.getElementById('hard-btn').onclick = () => rateCard('hard', true);
+    document.getElementById('speak-btn').onclick = () => {
+      if (state.current) speak(state.current.word);
+    };
+    document.getElementById('auto-btn').onclick = () => {
+      state.autoSpeak = !state.autoSpeak;
+      saveAll();
+      updateUI();
+    };
+    document.getElementById('mode-btn').onclick = () => {
+      state.mode = state.mode === 'quiz' ? 'flip' : 'quiz';
+      saveAll();
+      updateUI();
+      renderQuiz();
+    };
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.category = btn.dataset.cat;
+        saveAll();
+        updateUI();
+        pickCard(true);
+      };
+    });
+    document.getElementById('sync-btn').onclick = () => syncWords();
+    document.getElementById('reset-btn').onclick = () => {
+      localStorage.removeItem(LS_WORDS);
+      localStorage.removeItem(LS_META);
+      state.words = mergeWords([], FALLBACK);
+      state.streak = 1;
+      state.session = 0;
+      state.lastDay = null;
+      saveAll();
+      updateUI();
+      pickCard(false);
+      syncWords();
+    };
+
+    loadAll();
+    updateUI();
+    pickCard(false);
+    syncWords();
   </script>
 </body>
 </html>
