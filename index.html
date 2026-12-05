@@ -5,159 +5,507 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ENG Vibe</title>
   <style>
+    :root {
+      --bg: #0b0d11;
+      --panel: #141820;
+      --panel-2: #1a1f29;
+      --border: #252c3a;
+      --text: #f3f4f6;
+      --muted: #8b95a5;
+      --indigo: #4f46e5;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.16);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.18);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100dvh;
-      background: #0d0f12;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px 14px 28px;
     }
-    .wrap {
+    .app {
       width: 100%;
-      max-width: 480px;
-      background: #15181f;
-      border: 1px solid #262b36;
-      border-radius: 18px;
-      padding: 20px 18px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .top {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 13px;
-      color: #9ca3af;
+      padding-top: 2px;
     }
-    .top-right {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .title {
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.15;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hdr-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.plus {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .levels {
+      display: flex;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      overflow-x: auto;
+    }
+    .levels::-webkit-scrollbar { display: none; }
+    .lvl-btn {
+      flex: 1 0 auto;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lvl-btn.active {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.on {
+      color: var(--text);
+      border-color: #364154;
+    }
+    .seg {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar {
+      flex: 1;
+      height: 4px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 30%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.25s ease;
+    }
+    .prog-txt {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 255px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-tag {
+      background: var(--green-soft);
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 9px;
+      text-transform: uppercase;
+    }
+    .card-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .btn-sm {
-      background: #1e232d;
-      color: #e5e7eb;
-      border: 1px solid #303746;
-      border-radius: 9px;
-      padding: 6px 10px;
+    .ex-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 11px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-sm:active { transform: scale(0.98); }
-    .card {
-      background: #101318;
-      border: 1px solid #222732;
-      border-radius: 14px;
-      padding: 24px 16px;
-      text-align: center;
+    .spk-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: rgba(79, 70, 229, 0.18);
+      color: #a5b4fc;
+      font-size: 15px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .card-center {
+      text-align: center;
+      padding: 18px 6px;
     }
     .word {
-      font-size: clamp(28px, 7.5vw, 42px);
+      font-size: clamp(32px, 8.5vw, 44px);
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.1;
+      color: #fff;
       word-break: break-word;
     }
-    .reading {
-      font-size: 18px;
-      font-weight: 700;
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 10px;
-      padding: 4px 12px;
+    .ru-word {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--muted);
     }
-    .translation {
-      font-size: 21px;
-      font-weight: 700;
-      color: #86efac;
-      margin-top: 4px;
+    .example-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #cbd5e1;
       display: none;
     }
-    .translation.show { display: block; }
-    .example {
-      font-size: 13px;
-      color: #9ca3af;
-      line-height: 1.45;
-      max-width: 100%;
+    .example-box.open { display: block; }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-btn.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+    .opt-btn.bad {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #fecaca;
+    }
+    .flip-area {
+      display: none;
+      flex-direction: column;
       gap: 10px;
     }
-    .btn {
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 1px solid #303746;
-      background: #1e232d;
-      color: #f9fafb;
-      font-size: 15px;
+    .flip-area.show { display: flex; }
+    .answer-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      font-size: 19px;
       font-weight: 700;
-      cursor: pointer;
+      color: #86efac;
+      display: none;
     }
-    .btn.primary {
-      background: #4f46e5;
-      border-color: #6366f1;
+    .answer-panel.open { display: block; }
+    .flip-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
     }
-    .btn:active { transform: scale(0.98); }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h3 { margin: 0 0 4px; font-size: 16px; }
+    .modal input {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+    }
+    .dict-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dict-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
     .err {
       font-size: 12px;
       color: #fca5a5;
       text-align: center;
-      min-height: 16px;
+      min-height: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <span>ENG Vibe · <strong id="count">0</strong> слов</span>
-      <div class="top-right">
-        <button id="speakBtn" class="btn-sm" type="button">🔊 Звук</button>
-        <button id="reloadBtn" class="btn-sm" type="button">Обновить</button>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">EN</div>
+        <div>
+          <div class="title">ENG Vibe</div>
+          <div class="meta-row">
+            <span>✓ <strong id="st-ok">0</strong></span>
+            <span>·</span>
+            <span><strong id="st-total">0</strong></span>
+            <span>·</span>
+            <span>🔥 <strong id="st-streak">1</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        <button id="openDictBtn" class="icon-btn" type="button" title="Словарь">📖</button>
+        <button id="openAddBtn" class="icon-btn plus" type="button" title="Добавить слово">+</button>
       </div>
     </div>
 
+    <div class="levels" id="levelsBar">
+      <button class="lvl-btn active" data-lvl="lvl1" type="button">Lvl 1: Старт</button>
+      <button class="lvl-btn" data-lvl="lvl2" type="button">Lvl 2: База</button>
+      <button class="lvl-btn" data-lvl="lvl3" type="button">Lvl 3: Разговор</button>
+      <button class="lvl-btn" data-lvl="memes" type="button">Мемы 🔥</button>
+    </div>
+
+    <div class="subbar">
+      <button id="autoBtn" class="pill-btn on" type="button">• Авто-звук</button>
+      <div class="seg">
+        <button id="modeQuizBtn" class="seg-btn active" type="button">≡ Тест</button>
+        <button id="modeFlipBtn" class="seg-btn" type="button">↻ Карточки</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      <div id="progTxt" class="prog-txt">0/10</div>
+    </div>
+
     <div class="card">
-      <div id="word" class="word">...</div>
-      <div id="reading" class="reading">—</div>
-      <div id="translation" class="translation"></div>
-      <div id="example" class="example"></div>
+      <div class="card-top">
+        <span id="cardTag" class="card-tag">LVL 1 • СТАРТ</span>
+        <div class="card-actions">
+          <button id="exBtn" class="ex-btn" type="button">ⓘ Пример</button>
+          <button id="spkBtn" class="spk-btn" type="button" title="Озвучить">🔊</button>
+        </div>
+      </div>
+
+      <div class="card-center">
+        <div id="cardWord" class="word">bad</div>
+        <div id="cardRu" class="ru-word">бэд</div>
+        <div id="exBox" class="example-box"></div>
+      </div>
+
+      <div></div>
     </div>
 
-    <div class="controls">
-      <button id="showBtn" class="btn" type="button">Перевод</button>
-      <button id="nextBtn" class="btn primary" type="button">Дальше</button>
+    <div id="quizBox" class="options"></div>
+
+    <div id="flipBox" class="flip-area">
+      <div id="ansPanel" class="answer-panel"></div>
+      <div class="flip-row">
+        <button id="showAnsBtn" class="opt-btn" style="text-align:center;" type="button">Показать перевод</button>
+        <button id="nextFlipBtn" class="opt-btn" style="text-align:center;" type="button">Дальше</button>
+      </div>
     </div>
 
-    <div id="err" class="err"></div>
+    <div id="errBox" class="err"></div>
+  </div>
+
+  <!-- Модалка добавления слова -->
+  <div id="addModal" class="modal-bg">
+    <div class="modal">
+      <h3>Добавить слово</h3>
+      <input id="inWord" placeholder="Английское слово или фраза" />
+      <input id="inRu" placeholder="Чтение русскими буквами (необязательно)" />
+      <input id="inTr" placeholder="Перевод на русский" />
+      <input id="inEx" placeholder="Пример на английском (необязательно)" />
+      <div class="flip-row">
+        <button id="closeAddBtn" class="opt-btn" style="text-align:center;padding:10px;" type="button">Отмена</button>
+        <button id="saveAddBtn" class="opt-btn ok" style="text-align:center;padding:10px;" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка словаря -->
+  <div id="dictModal" class="modal-bg">
+    <div class="modal">
+      <h3>Словарь (<span id="dictCount">0</span>)</h3>
+      <div id="dictList" class="dict-list"></div>
+      <button id="closeDictBtn" class="opt-btn" style="text-align:center;padding:10px;" type="button">Закрыть</button>
+    </div>
   </div>
 
   <script>
     const WORDS_URL = './words.json';
-    let words = [];
-    let current = null;
+    const LS_KEY = 'eng_vibe_native_v1';
 
-    function toRuReading(rawWord) {
-      const w = String(rawWord || '').toLowerCase().trim();
-      if (!w) return '—';
+    const LVL_LABELS = {
+      lvl1: 'LVL 1 • СТАРТ',
+      lvl2: 'LVL 2 • БАЗА',
+      lvl3: 'LVL 3 • РАЗГОВОР',
+      memes: 'МЕМЫ 🔥'
+    };
 
-      const exact = {
-        understand: 'андерстэ́нд',
+    const state = {
+      words: [],
+      level: 'lvl1',
+      mode: 'quiz',
+      autoSpeak: true,
+      current: null,
+      solved: 0,
+      sessionStep: 0,
+      streak: 1,
+      locked: false
+    };
+
+    function toRuReading(raw) {
+      const w = String(raw || '').toLowerCase().trim();
+      if (!w) return '';
+      const map = {
+        bad: 'бэд',
+        good: 'гуд',
+        understand: 'андерстэнд',
         know: 'ноу',
-        want: 'уо́нт',
+        want: 'уонт',
         need: 'нид',
         think: 'синк',
         feel: 'фил',
@@ -165,25 +513,22 @@
         love: 'лав',
         hate: 'хэйт',
         help: 'хэлп',
-        work: 'уо́рк',
+        work: 'уорк',
         live: 'лив',
         stay: 'стэй',
         move: 'мув',
-        walk: 'уо́к',
+        walk: 'уок',
         run: 'ран',
         sit: 'сит',
         stand: 'стэнд',
         look: 'лук',
         see: 'си',
         hear: 'хир',
-        listen: 'ли́сн',
+        listen: 'лисн',
         speak: 'спик',
-        talk: 'то́к',
-        improve: 'импру́в',
-        actually: 'э́кчуэли',
-        decision: 'диси́жн'
+        talk: 'ток'
       };
-      if (exact[w]) return exact[w];
+      if (map[w]) return map[w];
 
       return w
         .replace(/tion\b/g, 'шн')
@@ -213,6 +558,59 @@
         .replace(/(.)\1+/g, '$1');
     }
 
+    function normalizeEntry(item, idx) {
+      const word = String(item.word || item.en || item.term || '').trim();
+      const translation = String(item.translation || item.ru || item.meaning || '').trim();
+      const ru = String(item.ruReading || item.reading || item.ru_reading || '').trim() || toRuReading(word);
+      const rawCat = String(item.category || item.level || item.tag || 'lvl1').toLowerCase();
+      let level = 'lvl1';
+      if (rawCat.includes('meme') || rawCat.includes('мем')) level = 'memes';
+      else if (rawCat.includes('3') || rawCat.includes('разговор')) level = 'lvl3';
+      else if (rawCat.includes('2') || rawCat.includes('баз')) level = 'lvl2';
+
+      return {
+        id: item.id || ('w_' + idx + '_' + word.slice(0, 8)),
+        word,
+        ru,
+        translation,
+        example_en: String(item.example_en || item.example || '').trim(),
+        example_ru: String(item.example_ru || item.exampleRu || '').trim(),
+        level
+      };
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.solved === 'number') state.solved = p.solved;
+        if (typeof p.streak === 'number') state.streak = p.streak;
+        if (typeof p.autoSpeak === 'boolean') state.autoSpeak = p.autoSpeak;
+        if (p.mode === 'quiz' || p.mode === 'flip') state.mode = p.mode;
+        if (p.level) state.level = p.level;
+        if (Array.isArray(p.customWords)) state.customWords = p.customWords;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({
+          solved: state.solved,
+          streak: state.streak,
+          autoSpeak: state.autoSpeak,
+          mode: state.mode,
+          level: state.level,
+          customWords: state.customWords || []
+        }));
+      } catch (e) {}
+    }
+
+    function getPool() {
+      const byLvl = state.words.filter(w => w.level === state.level);
+      return byLvl.length >= 4 ? byLvl : state.words;
+    }
+
     function speak(text) {
       if (!('speechSynthesis' in window) || !text) return;
       try {
@@ -224,69 +622,220 @@
       } catch (e) {}
     }
 
+    function updateTopUI() {
+      document.getElementById('st-ok').textContent = state.solved;
+      document.getElementById('st-total').textContent = state.words.length;
+      document.getElementById('st-streak').textContent = state.streak;
+
+      const autoBtn = document.getElementById('autoBtn');
+      autoBtn.textContent = state.autoSpeak ? '• Авто-звук' : '○ Авто-звук';
+      autoBtn.classList.toggle('on', state.autoSpeak);
+
+      document.getElementById('modeQuizBtn').classList.toggle('active', state.mode === 'quiz');
+      document.getElementById('modeFlipBtn').classList.toggle('active', state.mode === 'flip');
+      document.getElementById('quizBox').style.display = state.mode === 'quiz' ? 'flex' : 'none';
+      document.getElementById('flipBox').classList.toggle('show', state.mode === 'flip');
+
+      document.querySelectorAll('.lvl-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lvl === state.level);
+      });
+
+      const stepInTen = ((state.sessionStep % 10) + 1);
+      const displayStep = state.sessionStep === 0 ? 0 : stepInTen;
+      document.getElementById('progTxt').textContent = `${displayStep}/10`;
+      document.getElementById('barFill').style.width = `${(displayStep / 10) * 100}%`;
+    }
+
     function renderCard() {
-      if (!current) return;
-      const w = current.word || current.en || current.term || '';
-      const tr = current.translation || current.ru || current.meaning || '';
-      const read = current.ruReading || current.reading || toRuReading(w);
-      const exEn = current.example_en || current.example || '';
-      const exRu = current.example_ru || current.exampleRu || '';
+      const c = state.current;
+      if (!c) return;
+      state.locked = false;
 
-      document.getElementById('count').textContent = words.length;
-      document.getElementById('word').textContent = w;
-      document.getElementById('reading').textContent = read;
+      document.getElementById('cardTag').textContent = LVL_LABELS[c.level] || LVL_LABELS.lvl1;
+      document.getElementById('cardWord').textContent = c.word;
+      document.getElementById('cardRu').textContent = c.ru;
 
-      const trEl = document.getElementById('translation');
-      trEl.textContent = tr;
-      trEl.classList.remove('show');
+      const exBox = document.getElementById('exBox');
+      const exText = [c.example_en, c.example_ru].filter(Boolean).join(' — ');
+      exBox.textContent = exText || 'Пример для этого слова не добавлен';
+      exBox.classList.remove('open');
 
-      document.getElementById('example').textContent = [exEn, exRu].filter(Boolean).join(' — ');
+      document.getElementById('ansPanel').textContent = c.translation;
+      document.getElementById('ansPanel').classList.remove('open');
+
+      renderQuiz();
+      updateTopUI();
     }
 
-    function nextCard() {
-      if (!words.length) return;
-      const pool = words.length > 1 && current ? words.filter(item => item !== current) : words;
-      current = pool[Math.floor(Math.random() * pool.length)];
+    function renderQuiz() {
+      const box = document.getElementById('quizBox');
+      box.innerHTML = '';
+      if (!state.current || state.words.length < 2) return;
+
+      const pool = getPool();
+      const others = pool
+        .filter(w => w.id !== state.current.id && w.translation && w.translation !== state.current.translation)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      if (others.length < 3) {
+        const extra = state.words
+          .filter(w => w.id !== state.current.id && !others.some(o => o.id === w.id) && w.translation)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3 - others.length);
+        others.push(...extra);
+      }
+
+      const choices = [state.current, ...others].sort(() => Math.random() - 0.5);
+      for (const ch of choices) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = ch.translation;
+        btn.onclick = () => {
+          if (state.locked) return;
+          state.locked = true;
+          const ok = ch.id === state.current.id;
+          btn.classList.add(ok ? 'ok' : 'bad');
+          if (!ok) {
+            for (const b of box.querySelectorAll('.opt-btn')) {
+              if (b.textContent === state.current.translation) b.classList.add('ok');
+            }
+          } else {
+            state.solved += 1;
+          }
+          state.sessionStep += 1;
+          saveState();
+          updateTopUI();
+          setTimeout(() => nextWord(true), ok ? 550 : 1050);
+        };
+        box.appendChild(btn);
+      }
+    }
+
+    function nextWord(shouldSpeak) {
+      const pool = getPool();
+      if (!pool.length) return;
+      const candidates = pool.length > 1 && state.current
+        ? pool.filter(w => w.id !== state.current.id)
+        : pool;
+      state.current = candidates[Math.floor(Math.random() * candidates.length)];
       renderCard();
-      speak(current.word || current.en || current.term || '');
+      if (shouldSpeak && state.autoSpeak) speak(state.current.word);
     }
 
-    async function loadWords() {
-      const errEl = document.getElementById('err');
-      errEl.textContent = '';
+    async function init() {
+      state.customWords = [];
+      loadSaved();
+      document.getElementById('errBox').textContent = '';
+
       try {
         const res = await fetch(`${WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!Array.isArray(data) || !data.length) throw new Error('Пустой words.json');
-        words = data;
-        document.getElementById('count').textContent = words.length;
-        nextCard();
+        const combined = [...(state.customWords || []), ...data];
+        state.words = combined
+          .map((item, i) => normalizeEntry(item, i))
+          .filter(x => x.word && x.translation);
       } catch (e) {
-        errEl.textContent = `Ошибка words.json: ${e.message}`;
+        document.getElementById('errBox').textContent = `Ошибка words.json: ${e.message}`;
+        state.words = [
+          normalizeEntry({ word: 'bad', translation: 'плохой, плохо', example_en: 'That is a bad idea.', example_ru: 'Это плохая идея.', category: 'lvl1' }, 0),
+          normalizeEntry({ word: 'good', translation: 'хороший, хорошо', example_en: 'Good morning!', example_ru: 'Доброе утро!', category: 'lvl1' }, 1),
+          normalizeEntry({ word: 'understand', translation: 'понимать', example_en: 'I understand.', example_ru: 'Я понимаю.', category: 'lvl1' }, 2),
+          normalizeEntry({ word: 'know', translation: 'знать', example_en: 'I know.', example_ru: 'Я знаю.', category: 'lvl1' }, 3)
+        ];
       }
+
+      nextWord(false);
     }
 
-    document.getElementById('showBtn').onclick = () => {
-      document.getElementById('translation').classList.toggle('show');
+    document.getElementById('autoBtn').onclick = () => {
+      state.autoSpeak = !state.autoSpeak;
+      saveState();
+      updateTopUI();
     };
-    document.getElementById('nextBtn').onclick = nextCard;
-    document.getElementById('speakBtn').onclick = () => {
-      if (current) speak(current.word || current.en || current.term || '');
+    document.getElementById('modeQuizBtn').onclick = () => {
+      state.mode = 'quiz';
+      saveState();
+      updateTopUI();
     };
-    document.getElementById('reloadBtn').onclick = loadWords;
-
-    document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        document.getElementById('translation').classList.toggle('show');
-      } else if (e.code === 'ArrowRight' || e.code === 'Enter') {
-        e.preventDefault();
-        nextCard();
-      }
+    document.getElementById('modeFlipBtn').onclick = () => {
+      state.mode = 'flip';
+      saveState();
+      updateTopUI();
+    };
+    document.querySelectorAll('.lvl-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.level = btn.dataset.lvl;
+        saveState();
+        nextWord(true);
+      };
     });
+    document.getElementById('spkBtn').onclick = () => {
+      if (state.current) speak(state.current.word);
+    };
+    document.getElementById('exBtn').onclick = () => {
+      document.getElementById('exBox').classList.toggle('open');
+    };
+    document.getElementById('showAnsBtn').onclick = () => {
+      document.getElementById('ansPanel').classList.toggle('open');
+    };
+    document.getElementById('nextFlipBtn').onclick = () => {
+      state.sessionStep += 1;
+      saveState();
+      nextWord(true);
+    };
 
-    loadWords();
+    document.getElementById('openAddBtn').onclick = () => {
+      document.getElementById('addModal').classList.add('open');
+    };
+    document.getElementById('closeAddBtn').onclick = () => {
+      document.getElementById('addModal').classList.remove('open');
+    };
+    document.getElementById('saveAddBtn').onclick = () => {
+      const w = document.getElementById('inWord').value.trim();
+      const tr = document.getElementById('inTr').value.trim();
+      const ru = document.getElementById('inRu').value.trim();
+      const ex = document.getElementById('inEx').value.trim();
+      if (!w || !tr) return;
+
+      const entry = {
+        id: 'custom_' + Date.now(),
+        word: w,
+        ruReading: ru || toRuReading(w),
+        translation: tr,
+        example_en: ex,
+        category: state.level
+      };
+      state.customWords.push(entry);
+      state.words.unshift(normalizeEntry(entry, state.words.length));
+      saveState();
+
+      document.getElementById('inWord').value = '';
+      document.getElementById('inRu').value = '';
+      document.getElementById('inTr').value = '';
+      document.getElementById('inEx').value = '';
+      document.getElementById('addModal').classList.remove('open');
+
+      state.current = state.words[0];
+      renderCard();
+    };
+
+    document.getElementById('openDictBtn').onclick = () => {
+      const list = document.getElementById('dictList');
+      document.getElementById('dictCount').textContent = state.words.length;
+      list.innerHTML = state.words.slice(0, 100).map(item =>
+        `<div class="dict-item"><div><strong>${item.word}</strong> <span style="color:#8b95a5">[${item.ru}]</span></div><div style="color:#86efac;text-align:right;">${item.translation}</div></div>`
+      ).join('');
+      document.getElementById('dictModal').classList.add('open');
+    };
+    document.getElementById('closeDictBtn').onclick = () => {
+      document.getElementById('dictModal').classList.remove('open');
+    };
+
+    init();
   </script>
 </body>
 </html>
