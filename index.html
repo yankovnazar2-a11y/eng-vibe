@@ -564,7 +564,7 @@
       try {
         const rawWords = readFirstStorage([STORAGE_KEY_WORDS, ...OLD_WORDS_KEYS]);
         const cachedJson = localStorage.getItem(STORAGE_KEY_JSON_CACHE);
-        let catalog = FALLBACK_WORDS;
+        let catalog = null;
 
         if (cachedJson) {
           const parsedCache = JSON.parse(cachedJson);
@@ -574,19 +574,34 @@
         }
 
         const existingList = rawWords ? JSON.parse(rawWords) : [];
-        state.words = mergeWordsList(Array.isArray(existingList) ? existingList : [], catalog);
-        saveWords();
+        const hasExisting = Array.isArray(existingList) && existingList.length > 0;
+
+        if (hasExisting || catalog) {
+          state.words = mergeWordsList(hasExisting ? existingList : [], catalog || []);
+          saveWords();
+        } else {
+          // Показываем 12 запасных карточек только временно, не записывая их в память как базу
+          state.words = FALLBACK_WORDS.map(w => normalizeWord(w, w));
+          updateStatsUI();
+        }
       } catch (e) {
         state.words = FALLBACK_WORDS.map(w => normalizeWord(w, w));
+        updateStatsUI();
       }
     }
 
     async function syncExternalWordsJson() {
       try {
         const response = await fetch(`${EXTERNAL_WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
-        if (!response.ok) return;
+        if (!response.ok) {
+          showToast('⚠️', `Не удалось загрузить words.json (${response.status})`);
+          return;
+        }
         const data = await response.json();
-        if (!Array.isArray(data) || data.length === 0) return;
+        if (!Array.isArray(data) || data.length === 0) {
+          showToast('⚠️', 'words.json пустой или не массив');
+          return;
+        }
 
         const prevCount = state.words.length;
         localStorage.setItem(STORAGE_KEY_JSON_CACHE, JSON.stringify(data));
@@ -595,11 +610,11 @@
 
         const addedDiff = state.words.length - prevCount;
         if (addedDiff > 0) {
-          showToast('📚', `Подгружено новых слов из words.json: +${addedDiff}`);
-          if (!state.currentCard) pickNextCard();
+          showToast('📚', `Загружено слов из words.json: +${addedDiff}`);
         }
+        if (!state.currentCard) pickNextCard();
       } catch (err) {
-        // Если words.json ещё не создан или нет сети — тихо работаем на кэше/резервном списке
+        showToast('⚠️', 'Ошибка загрузки/чтения words.json');
       }
     }
 
