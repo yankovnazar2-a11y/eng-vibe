@@ -364,13 +364,16 @@
       return s || clean;
     }
 
-    function normalizeWord(item, prev = {}) {
+    function normalizeWordfunction normalizeWord(item, prev = {}) {
       const wordText = String(item?.word ?? item?.en ?? item?.term ?? prev?.word ?? '').trim();
       const translationText = String(item?.translation ?? item?.ru ?? item?.meaning ?? prev?.translation ?? '').trim();
       const customReading = String(
         item?.ruReading ?? item?.reading ?? item?.ru_reading ?? item?.phonetic_ru ?? prev?.ruReading ?? ''
       ).trim();
       const ipaText = String(item?.ipa ?? item?.phonetic ?? item?.transcription ?? prev?.ipa ?? '').trim();
+      const exampleEn = String(item?.example ?? item?.example_en ?? prev?.example ?? '').trim();
+      const exampleRu = String(item?.exampleRu ?? item?.example_ru ?? prev?.exampleRu ?? '').trim();
+      const tagText = String(item?.tag ?? item?.category ?? item?.level ?? prev?.tag ?? 'словарь').trim();
 
       return {
         id: prev.id || item?.id || `${wordText.toLowerCase()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -378,9 +381,9 @@
         translation: translationText,
         ruReading: customReading || buildRussianReading(wordText),
         ipa: ipaText,
-        example: String(item?.example ?? prev?.example ?? '').trim(),
-        exampleRu: String(item?.exampleRu ?? item?.example_ru ?? prev?.exampleRu ?? '').trim(),
-        tag: String(item?.tag ?? item?.level ?? prev?.tag ?? 'словарь').trim(),
+        example: exampleEn,
+        exampleRu: exampleRu,
+        tag: tagText,
         status: ['new', 'hard', 'learned'].includes(prev.status) ? prev.status : 'new',
         reps: Number.isFinite(prev.reps) ? prev.reps : 0
       };
@@ -423,6 +426,49 @@
         saveWords();
       } catch (e) {
         state.words = FALLBACK_WORDS.map(w => normalizeWord(w, w));
+      }
+    }
+
+    async function syncExternalWordsJson() {
+      const subEl = document.getElementById('status-sub');
+      try {
+        subEl.textContent = 'Синхронизация words.json...';
+        const response = await fetch(`${EXTERNAL_WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) {
+          showToast('⚠️', `HTTP ${response.status} при загрузке words.json`);
+          subEl.textContent = `Ошибка HTTP ${response.status}`;
+          return;
+        }
+        const rawText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          showToast('⚠️', `Битый JSON в words.json: ${parseErr.message}`);
+          subEl.textContent = 'Ошибка синтаксиса в words.json';
+          return;
+        }
+        if (!Array.isArray(data) || data.length === 0) {
+          showToast('⚠️', 'words.json пустой или не массив');
+          subEl.textContent = 'words.json пуст';
+          return;
+        }
+
+        const prevCount = state.words.length;
+        localStorage.setItem(STORAGE_KEY_JSON_CACHE, JSON.stringify(data));
+        state.words = mergeWordsList(state.words, data);
+        saveWords();
+        updateStatsUI();
+
+        const addedDiff = state.words.length - prevCount;
+        if (addedDiff > 0) {
+          showToast('📥', `Загружено слов из words.json: +${addedDiff}`);
+        }
+        subEl.textContent = `Словарь синхронизирован (${state.words.length} слов)`;
+        if (!state.currentCard) pickNextCard();
+      } catch (err) {
+        showToast('⚠️', `Сеть/загрузка: ${err?.message || 'ошибка'}`);
+        subEl.textContent = 'Ошибка сети при загрузке words.json';
       }
     }
 
