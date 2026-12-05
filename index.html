@@ -485,6 +485,122 @@
       memes: 'МЕМЫ 🔥'
     };
 
+    const PRONUNCIATION_DICT = {
+      bad: 'бэд',
+      good: 'гуд',
+      understand: 'андерстэнд',
+      know: 'ноу',
+      want: 'уонт',
+      need: 'нид',
+      think: 'синк',
+      feel: 'фил',
+      like: 'лайк',
+      love: 'лав',
+      hate: 'хэйт',
+      help: 'хэлп',
+      work: 'уорк',
+      live: 'лив',
+      stay: 'стэй',
+      move: 'мув',
+      walk: 'уок',
+      run: 'ран',
+      sit: 'сит',
+      stand: 'стэнд',
+      look: 'лук',
+      see: 'си',
+      hear: 'хир',
+      listen: 'лисн',
+      speak: 'спик',
+      talk: 'ток',
+      get: 'гет',
+      got: 'гот',
+      make: 'мэйк',
+      take: 'тэйк',
+      give: 'гив',
+      come: 'кам',
+      go: 'гоу',
+      say: 'сэй',
+      tell: 'тел',
+      ask: 'аск',
+      try: 'трай',
+      find: 'файнд',
+      use: 'юз',
+      way: 'уэй',
+      time: 'тайм',
+      day: 'дэй',
+      today: 'тудэй',
+      tomorrow: 'тумороу',
+      tonight: 'тунайт',
+      now: 'нау',
+      here: 'хир',
+      there: 'зэр',
+      why: 'уай',
+      what: 'уот',
+      where: 'уэр',
+      when: 'уэн',
+      who: 'ху',
+      how: 'хау',
+      yes: 'ес',
+      no: 'ноу',
+      please: 'плиз',
+      sorry: 'сори',
+      thanks: 'сэнкс',
+      okay: 'оукэй',
+      ok: 'оукэй',
+      sure: 'шур',
+      maybe: 'мэйби',
+      really: 'рили',
+      very: 'вери',
+      just: 'джаст',
+      actually: 'экчуэли',
+      probably: 'пробабли',
+      maybe: 'мэйби',
+      friend: 'френд',
+      people: 'пипл',
+      thing: 'синг',
+      things: 'сингз',
+      something: 'самсинг',
+      nothing: 'насинг',
+      everything: 'эврисинг',
+      right: 'райт',
+      wrong: 'ронг',
+      easy: 'изи',
+      hard: 'хард',
+      nice: 'найс',
+      cool: 'кул',
+      weird: 'уирд',
+      crazy: 'крэйзи',
+      funny: 'фани',
+      sick: 'сик',
+      tired: 'тайрд',
+      busy: 'бизи',
+      ready: 'реди',
+      late: 'лэйт',
+      early: 'ёрли',
+      again: 'аген',
+      always: 'олвэйз',
+      never: 'невер',
+      often: 'офн',
+      sometimes: 'самтаймз',
+      let: 'лет',
+      "let's": 'лец',
+      "i'm": 'айм',
+      "don't": 'доунт',
+      "doesn't": 'дазнт',
+      "didn't": 'диднт',
+      "can't": 'кант',
+      "won't": 'уоунт',
+      "it's": 'иц',
+      "that's": 'зэц',
+      "what's": 'уоц',
+      "there's": 'зэрз',
+      "i've": 'айв',
+      "i'll": 'айл',
+      "you're": 'ёр',
+      "we're": 'уир',
+      "they're": 'зэр'
+    };
+
     const state = {
       words: [],
       level: 'lvl1',
@@ -494,68 +610,100 @@
       solved: 0,
       sessionStep: 0,
       streak: 1,
-      locked: false
+      locked: false,
+      customWords: []
     };
 
-    function toRuReading(raw) {
-      const w = String(raw || '').toLowerCase().trim();
-      if (!w) return '';
-      const map = {
-        bad: 'бэд',
-        good: 'гуд',
-        understand: 'андерстэнд',
-        know: 'ноу',
-        want: 'уонт',
-        need: 'нид',
-        think: 'синк',
-        feel: 'фил',
-        like: 'лайк',
-        love: 'лав',
-        hate: 'хэйт',
-        help: 'хэлп',
-        work: 'уорк',
-        live: 'лив',
-        stay: 'стэй',
-        move: 'мув',
-        walk: 'уок',
-        run: 'ран',
-        sit: 'сит',
-        stand: 'стэнд',
-        look: 'лук',
-        see: 'си',
-        hear: 'хир',
-        listen: 'лисн',
-        speak: 'спик',
-        talk: 'ток'
-      };
-      if (map[w]) return map[w];
+    function pronounceSingleToken(rawToken) {
+      const clean = String(rawToken || '').toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+      if (!clean) return '';
+      if (PRONUNCIATION_DICT[clean]) return PRONUNCIATION_DICT[clean];
 
-      return w
-        .replace(/tion\b/g, 'шн')
-        .replace(/sion\b/g, 'жн')
-        .replace(/ture\b/g, 'чер')
+      let s = clean
+        .replace(/'s$/g, 'з')
+        .replace(/n't$/g, 'нт')
+        .replace(/'m$/g, 'м')
+        .replace(/'re$/g, 'р')
+        .replace(/'ll$/g, 'л')
+        .replace(/'ve$/g, 'в')
+        .replace(/'d$/g, 'д');
+
+      // Частые окончания и сочетания букв
+      s = s
+        .replace(/tion$/g, 'шн')
+        .replace(/sion$/g, 'жн')
+        .replace(/ture$/g, 'чер')
+        .replace(/ous$/g, 'ас')
+        .replace(/ful$/g, 'фл')
+        .replace(/less$/g, 'лес')
+        .replace(/ing$/g, 'инг')
+        .replace(/ed$/g, 'д')
         .replace(/igh/g, 'ай')
+        .replace(/eigh/g, 'эй')
         .replace(/ph/g, 'ф')
         .replace(/sh/g, 'ш')
         .replace(/ch/g, 'ч')
         .replace(/th/g, 'с')
         .replace(/ck/g, 'к')
+        .replace(/qu/g, 'кв')
         .replace(/oo/g, 'у')
-        .replace(/ee|ea/g, 'и')
+        .replace(/ee/g, 'и')
+        .replace(/ea/g, 'и')
+        .replace(/ai|ay|ei|ey/g, 'эй')
+        .replace(/oi|oy/g, 'ой')
         .replace(/ou/g, 'ау')
-        .replace(/ow/g, 'оу')
+        .replace(/ow$/g, 'оу')
+        .replace(/ow/g, 'ау')
+        .replace(/au|aw/g, 'о');
+
+      // Немая конечная -e в словах длиннее 3 букв
+      if (s.length > 3 && s.endsWith('e')) {
+        s = s.slice(0, -1);
+      }
+
+      s = s
         .replace(/a/g, 'а')
         .replace(/e/g, 'е')
         .replace(/i/g, 'и')
         .replace(/o/g, 'о')
         .replace(/u/g, 'а')
         .replace(/y/g, 'й')
-        .replace(/b/g, 'б').replace(/c/g, 'к').replace(/d/g, 'д').replace(/f/g, 'ф')
-        .replace(/g/g, 'г').replace(/h/g, 'х').replace(/j/g, 'дж').replace(/k/g, 'к')
-        .replace(/l/g, 'л').replace(/m/g, 'м').replace(/n/g, 'н').replace(/p/g, 'п')
-        .replace(/q/g, 'к').replace(/r/g, 'р').replace(/s/g, 'с').replace(/t/g, 'т')
-        .replace(/v/g, 'в').replace(/w/g, 'у').replace(/x/g, 'кс').replace(/z/g, 'з')
-        .replace(/(.)\1+/g, '$1');
+        .replace(/b/g, 'б')
+        .replace(/c/g, 'к')
+        .replace(/d/g, 'д')
+        .replace(/f/g, 'ф')
+        .replace(/g/g, 'г')
+        .replace(/h/g, 'х')
+        .replace(/j/g, 'дж')
+        .replace(/k/g, 'к')
+        .replace(/l/g, 'л')
+        .replace(/m/g, 'м')
+        .replace(/n/g, 'н')
+        .replace(/p/g, 'п')
+        .replace(/q/g, 'к')
+        .replace(/r/g, 'р')
+        .replace(/s/g, 'с')
+        .replace(/t/g, 'т')
+        .replace(/v/g, 'в')
+        .replace(/w/g, 'у')
+        .replace(/x/g, 'кс')
+        .replace(/z/g, 'з')
+        .replace(/([бвгджзклмнпрстфхцчшщ])\1+/g, '$1');
+
+      return s;
+    }
+
+    function toRuReading(raw) {
+      const phrase = String(raw || '').trim();
+      if (!phrase) return '';
+      const lowerPhrase = phrase.toLowerCase();
+      if (PRONUNCIATION_DICT[lowerPhrase]) return PRONUNCIATION_DICT[lowerPhrase];
+
+      const parts = phrase.split(/\s+/);
+      const out = parts
+        .map(part => pronounceSingleToken(part))
+        .filter(Boolean);
+      return out.join(' ');
     }
 
     function normalizeEntry(item, idx) {
