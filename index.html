@@ -204,7 +204,7 @@
         </div>
       </div>
 
-      <!-- Card Center (NO transcription line under word) -->
+      <!-- Card Center -->
       <div id="card-body-click" class="my-auto py-5 text-center flex flex-col items-center justify-center cursor-pointer select-none">
         <h2 id="card-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white break-words max-w-full">
           understand
@@ -386,295 +386,27 @@
   </div>
 
   <script>
-    const STARTER_WORDS = [
-      // --- LVL 1: СТАРТ (без yes/no/please/thank you/sorry/hello/bye/day/night/morning/evening) ---
-      { id: 'l1_1', word: 'understand', translation: 'понимать', example_en: 'I understand you.', example_ru: 'Я тебя понимаю.', category: 'lvl1' },
-      { id: 'l1_2', word: 'know', translation: 'знать', example_en: 'I don’t know.', example_ru: 'Я не знаю.', category: 'lvl1' },
-      { id: 'l1_3', word: 'want', translation: 'хотеть', example_en: 'I want to sleep.', example_ru: 'Я хочу спать.', category: 'lvl1' },
-      { id: 'l1_4', word: 'need', translation: 'нуждаться, нужно', example_en: 'I need more time.', example_ru: 'Мне нужно больше времени.', category: 'lvl1' },
-      { id: 'l1_5', word: 'think', translation: 'думать, считать', example_en: 'I think so.', example_ru: 'Я так думаю.', category: 'lvl1' },
-      { id: 'l1_6', word: 'feel', translation: 'чувствовать', example_en: 'I feel great.', example_ru: 'Я чувствую себя отлично.', category: 'lvl1' },
-      { id: 'l1_7', word: 'like', translation: 'нравиться, любить', example_en: 'I like this song.', example_ru: 'Мне нравится эта песня.', category: 'lvl1' },
-      { id: 'l1_8', word: 'love', translation: 'любить, обожать', example_en: 'I love coffee.', example_ru: 'Я обожаю кофе.', category: 'lvl1' },
-      { id: 'l1_9', word: 'hate', translation: 'ненавидеть', example_en: 'I hate waking up early.', example_ru: 'Я ненавижу рано вставать.', category: 'lvl1' },
-      { id: 'l1_10', word: 'help', translation: 'помогать, помощь', example_en: 'Can you help me?', example_ru: 'Можешь мне помочь?', category: 'lvl1' },
-      { id: 'l1_11', word: 'work', translation: 'работать, работа', example_en: 'I work from home.', example_ru: 'Я работаю из дома.', category: 'lvl1' },
-      { id: 'l1_12', word: 'live', translation: 'жить, проживать', example_en: 'Where do you live?', example_ru: 'Где ты живёшь?', category: 'lvl1' },
-      { id: 'l1_13', word: 'stay', translation: 'оставаться, остановиться', example_en: 'Let’s stay here.', example_ru: 'Давай останемся здесь.', category: 'lvl1' },
-      { id: 'l1_14', word: 'move', translation: 'двигаться, переезжать', example_en: 'Don’t move!', example_ru: 'Не двигайся!', category: 'lvl1' },
-      { id: 'l1_15', word: 'walk', translation: 'ходить пешком, гулять', example_en: 'Let’s walk outside.', example_ru: 'Давай погуляем на улице.', category: 'lvl1' },
-      { id: 'l1_16', word: 'run', translation: 'бежать, запускать', example_en: 'Run fast!', example_ru: 'Беги быстро!', category: 'lvl1' },
-      { id: 'l1_17', word: 'sit', translation: 'сидеть, садиться', example_en: 'Sit down, please.', example_ru: 'Садись, пожалуйста.', category: 'lvl1' },
-      { id: 'l1_18', word: 'stand', translation: 'стоять, вставать', example_en: 'Stand up.', example_ru: 'Встань.', category: 'lvl1' },
-      { id: 'l1_19', word: 'look', translation: 'смотреть, выглядеть', example_en: 'Look at this!', example_ru: 'Посмотри на это!', category: 'lvl1' },
-      { id: 'l1_20', word: 'see', translation: 'видеть', example_en: 'I see what you mean.', example_ru: 'Я вижу, что ты имеешь в виду.', category: 'lvl1' },
-      { id: 'l1_21', word: 'hear', translation: 'слышать', example_en: 'Can you hear me?', example_ru: 'Ты меня слышишь?', category: 'lvl1' },
-      { id: 'l1_22', word: 'listen', translation: 'слушать', example_en: 'Listen to me.', example_ru: 'Послушай меня.', category: 'lvl1' },
-      { id: 'l1_23', word: 'speak', translation: 'говорить (на языке)', example_en: 'Do you speak English?', example_ru: 'Ты говоришь по-английски?', category: 'lvl1' },
-      { id: 'l1_24', word: 'talk', translation: 'разговаривать, болтать', example_en: 'Let’s talk later.', example_ru: 'Поговорим позже.', category: 'lvl1' },
-      { id: 'l1_25', word: 'tell', translation: 'рассказывать, сказать', example_en: 'Tell me everything.', example_ru: 'Расскажи мне всё.', category: 'lvl1' },
-      { id: 'l1_26', word: 'ask', translation: 'спрашивать, просить', example_en: 'Can I ask you something?', example_ru: 'Могу я тебя кое о чём спросить?', category: 'lvl1' },
-      { id: 'l1_27', word: 'answer', translation: 'отвечать, ответ', example_en: 'Answer my question.', example_ru: 'Ответь на мой вопрос.', category: 'lvl1' },
-      { id: 'l1_28', word: 'read', translation: 'читать', example_en: 'I read every evening.', example_ru: 'Я читаю каждый вечер.', category: 'lvl1' },
-      { id: 'l1_29', word: 'write', translation: 'писать', example_en: 'Write it down.', example_ru: 'Запиши это.', category: 'lvl1' },
-      { id: 'l1_30', word: 'open', translation: 'открывать, открытый', example_en: 'Open the door.', example_ru: 'Открой дверь.', category: 'lvl1' },
-      { id: 'l1_31', word: 'close', translation: 'закрывать, закрытый', example_en: 'Close the window.', example_ru: 'Закрой окно.', category: 'lvl1' },
-      { id: 'l1_32', word: 'start', translation: 'начинать, старт', example_en: 'Let’s start!', example_ru: 'Давай начнём!', category: 'lvl1' },
-      { id: 'l1_33', word: 'finish', translation: 'заканчивать, завершать', example_en: 'Finish your task.', example_ru: 'Закончи своё задание.', category: 'lvl1' },
-      { id: 'l1_34', word: 'stop', translation: 'останавливаться, стоп', example_en: 'Stop right there.', example_ru: 'Стой прямо там.', category: 'lvl1' },
-      { id: 'l1_35', word: 'eat', translation: 'есть, кушать', example_en: 'Let’s eat something.', example_ru: 'Давай что-нибудь поедим.', category: 'lvl1' },
-      { id: 'l1_36', word: 'drink', translation: 'пить, напиток', example_en: 'Drink more water.', example_ru: 'Пей больше воды.', category: 'lvl1' },
-      { id: 'l1_37', word: 'sleep', translation: 'спать, сон', example_en: 'Time to sleep.', example_ru: 'Пора спать.', category: 'lvl1' },
-      { id: 'l1_38', word: 'play', translation: 'играть', example_en: 'Let’s play together.', example_ru: 'Давай поиграем вместе.', category: 'lvl1' },
-      { id: 'l1_39', word: 'watch', translation: 'смотреть (видео, фильм)', example_en: 'Watch this video.', example_ru: 'Посмотри это видео.', category: 'lvl1' },
-      { id: 'l1_40', word: 'buy', translation: 'покупать', example_en: 'Let’s buy coffee.', example_ru: 'Давай купим кофе.', category: 'lvl1' },
-      { id: 'l1_41', word: 'pay', translation: 'платить', example_en: 'I will pay.', example_ru: 'Я заплачу.', category: 'lvl1' },
-      { id: 'l1_42', word: 'give', translation: 'давать', example_en: 'Give me a minute.', example_ru: 'Дай мне минуту.', category: 'lvl1' },
-      { id: 'l1_43', word: 'take', translation: 'брать, занимать (о времени)', example_en: 'Take your time.', example_ru: 'Не торопись.', category: 'lvl1' },
-      { id: 'l1_44', word: 'bring', translation: 'приносить', example_en: 'Bring your phone.', example_ru: 'Возьми свой телефон.', category: 'lvl1' },
-      { id: 'l1_45', word: 'keep', translation: 'держать, оставлять себе', example_en: 'Keep it!', example_ru: 'Оставь себе!', category: 'lvl1' },
-      { id: 'l1_46', word: 'leave', translation: 'уходить, оставлять', example_en: 'I have to leave.', example_ru: 'Мне пора уходить.', category: 'lvl1' },
-      { id: 'l1_47', word: 'easy', translation: 'лёгкий, просто', example_en: 'It’s easy.', example_ru: 'Это легко.', category: 'lvl1' },
-      { id: 'l1_48', word: 'hard', translation: 'сложный, тяжело', example_en: 'That’s hard.', example_ru: 'Это сложно.', category: 'lvl1' },
-      { id: 'l1_49', word: 'fast', translation: 'быстрый, быстро', example_en: 'Too fast!', example_ru: 'Слишком быстро!', category: 'lvl1' },
-      { id: 'l1_50', word: 'slow', translation: 'медленный, медленно', example_en: 'Speak slow.', example_ru: 'Говори медленно.', category: 'lvl1' },
-      { id: 'l1_51', word: 'new', translation: 'новый', example_en: 'A new idea.', example_ru: 'Новая идея.', category: 'lvl1' },
-      { id: 'l1_52', word: 'old', translation: 'старый', example_en: 'An old friend.', example_ru: 'Старый друг.', category: 'lvl1' },
-      { id: 'l1_53', word: 'hot', translation: 'горячий, жарко', example_en: 'The coffee is hot.', example_ru: 'Кофе горячий.', category: 'lvl1' },
-      { id: 'l1_54', word: 'cold', translation: 'холодный, холодно', example_en: 'It’s cold inside.', example_ru: 'Внутри холодно.', category: 'lvl1' },
-      { id: 'l1_55', word: 'happy', translation: 'счастливый, радостный', example_en: 'I am happy.', example_ru: 'Я рад.', category: 'lvl1' },
-      { id: 'l1_56', word: 'sad', translation: 'грустный, печальный', example_en: 'Don’t be sad.', example_ru: 'Не грусти.', category: 'lvl1' },
-      { id: 'l1_57', word: 'tired', translation: 'уставший', example_en: 'I’m so tired.', example_ru: 'Я так устал.', category: 'lvl1' },
-      { id: 'l1_58', word: 'hungry', translation: 'голодный', example_en: 'I’m hungry.', example_ru: 'Я голоден.', category: 'lvl1' },
-      { id: 'l1_59', word: 'thirsty', translation: 'хотящий пить', example_en: 'I’m thirsty.', example_ru: 'Я хочу пить.', category: 'lvl1' },
-      { id: 'l1_60', word: 'friend', translation: 'друг', example_en: 'My best friend.', example_ru: 'Мой лучший друг.', category: 'lvl1' },
-      { id: 'l1_61', word: 'family', translation: 'семья', example_en: 'My family is close.', example_ru: 'Моя семья дружная.', category: 'lvl1' },
-      { id: 'l1_62', word: 'money', translation: 'деньги', example_en: 'Save money.', example_ru: 'Копить деньги.', category: 'lvl1' },
-      { id: 'l1_63', word: 'time', translation: 'время', example_en: 'No time.', example_ru: 'Нет времени.', category: 'lvl1' },
-      { id: 'l1_64', word: 'place', translation: 'место', example_en: 'Nice place.', example_ru: 'Хорошее место.', category: 'lvl1' },
-      { id: 'l1_65', word: 'thing', translation: 'вещь, штука', example_en: 'One more thing.', example_ru: 'Ещё одна вещь.', category: 'lvl1' },
-      { id: 'l1_66', word: 'problem', translation: 'проблема', example_en: 'No problem!', example_ru: 'Без проблем!', category: 'lvl1' },
-      { id: 'l1_67', word: 'question', translation: 'вопрос', example_en: 'Good question.', example_ru: 'Хороший вопрос.', category: 'lvl1' },
-      { id: 'l1_68', word: 'city', translation: 'город', example_en: 'Big city.', example_ru: 'Большой город.', category: 'lvl1' },
-      { id: 'l1_69', word: 'street', translation: 'улица', example_en: 'Quiet street.', example_ru: 'Тихая улица.', category: 'lvl1' },
-      { id: 'l1_70', word: 'door', translation: 'дверь', example_en: 'Lock the door.', example_ru: 'Закрой дверь на замок.', category: 'lvl1' },
-
-      // --- LVL 2: БАЗА (80 слов) ---
-      { id: 'l2_1', word: 'actually', translation: 'на самом деле, вообще-то', example_en: 'I actually liked the movie.', example_ru: 'Мне на самом деле понравился фильм.', category: 'lvl2' },
-      { id: 'l2_2', word: 'though', translation: 'хотя, однако', example_en: 'The game is hard. Fun though!', example_ru: 'Игра сложная. Но весёлая!', category: 'lvl2' },
-      { id: 'l2_3', word: 'anyway', translation: 'в любом случае, короче', example_en: 'Anyway, let’s get back to work.', example_ru: 'Короче, давай вернёмся к работе.', category: 'lvl2' },
-      { id: 'l2_4', word: 'maybe', translation: 'может быть, возможно', example_en: 'Maybe tomorrow.', example_ru: 'Может быть, завтра.', category: 'lvl2' },
-      { id: 'l2_5', word: 'probably', translation: 'вероятно, скорее всего', example_en: 'I will probably stay home.', example_ru: 'Я, скорее всего, останусь дома.', category: 'lvl2' },
-      { id: 'l2_6', word: 'already', translation: 'уже', example_en: 'I already did it.', example_ru: 'Я уже это сделал.', category: 'lvl2' },
-      { id: 'l2_7', word: 'still', translation: 'всё ещё, до сих пор', example_en: 'Are you still sleeping?', example_ru: 'Ты всё ещё спишь?', category: 'lvl2' },
-      { id: 'l2_8', word: 'almost', translation: 'почти', example_en: 'I am almost ready.', example_ru: 'Я почти готов.', category: 'lvl2' },
-      { id: 'l2_9', word: 'enough', translation: 'достаточно, хватит', example_en: 'That’s enough for today.', example_ru: 'На сегодня достаточно.', category: 'lvl2' },
-      { id: 'l2_10', word: 'different', translation: 'другой, разный', example_en: 'This is completely different.', example_ru: 'Это совсем другое.', category: 'lvl2' },
-      { id: 'l2_11', word: 'important', translation: 'важный', example_en: 'It is very important.', example_ru: 'Это очень важно.', category: 'lvl2' },
-      { id: 'l2_12', word: 'remember', translation: 'помнить, запоминать', example_en: 'I don’t remember his name.', example_ru: 'Я не помню его имя.', category: 'lvl2' },
-      { id: 'l2_13', word: 'forget', translation: 'забывать', example_en: 'Don’t forget your keys.', example_ru: 'Не забудь свои ключи.', category: 'lvl2' },
-      { id: 'l2_14', word: 'try', translation: 'пытаться, пробовать', example_en: 'Just try again.', example_ru: 'Просто попробуй снова.', category: 'lvl2' },
-      { id: 'l2_15', word: 'find', translation: 'находить', example_en: 'I can’t find my phone.', example_ru: 'Я не могу найти свой телефон.', category: 'lvl2' },
-      { id: 'l2_16', word: 'explain', translation: 'объяснять', example_en: 'Can you explain this?', example_ru: 'Можешь это объяснить?', category: 'lvl2' },
-      { id: 'l2_17', word: 'wait', translation: 'ждать', example_en: 'Wait a second.', example_ru: 'Подожди секунду.', category: 'lvl2' },
-      { id: 'l2_18', word: 'happen', translation: 'происходить, случаться', example_en: 'What happened?', example_ru: 'Что случилось?', category: 'lvl2' },
-      { id: 'l2_19', word: 'change', translation: 'менять, меняться', example_en: 'People never change.', example_ru: 'Люди никогда не меняются.', category: 'lvl2' },
-      { id: 'l2_20', word: 'seem', translation: 'казаться', example_en: 'It seems easy.', example_ru: 'Это кажется лёгким.', category: 'lvl2' },
-      { id: 'l2_21', word: 'choose', translation: 'выбирать', example_en: 'Choose wisely.', example_ru: 'Выбирай с умом.', category: 'lvl2' },
-      { id: 'l2_22', word: 'decide', translation: 'решать, принимать решение', example_en: 'I can’t decide yet.', example_ru: 'Я пока не могу решить.', category: 'lvl2' },
-      { id: 'l2_23', word: 'believe', translation: 'верить', example_en: 'I believe you.', example_ru: 'Я тебе верю.', category: 'lvl2' },
-      { id: 'l2_24', word: 'agree', translation: 'соглашаться', example_en: 'I totally agree.', example_ru: 'Я полностью согласен.', category: 'lvl2' },
-      { id: 'l2_25', word: 'mean', translation: 'значить, иметь в виду', example_en: 'What do you mean?', example_ru: 'Что ты имеешь в виду?', category: 'lvl2' },
-      { id: 'l2_26', word: 'always', translation: 'всегда', example_en: 'You’re always late.', example_ru: 'Ты всегда опаздываешь.', category: 'lvl2' },
-      { id: 'l2_27', word: 'never', translation: 'никогда', example_en: 'Never say never.', example_ru: 'Никогда не говори «никогда».', category: 'lvl2' },
-      { id: 'l2_28', word: 'sometimes', translation: 'иногда', example_en: 'Sometimes I forget.', example_ru: 'Иногда я забываю.', category: 'lvl2' },
-      { id: 'l2_29', word: 'often', translation: 'часто', example_en: 'How often do you go?', example_ru: 'Как часто ты ходишь?', category: 'lvl2' },
-      { id: 'l2_30', word: 'together', translation: 'вместе', example_en: 'Let’s do it together.', example_ru: 'Давай сделаем это вместе.', category: 'lvl2' },
-      { id: 'l2_31', word: 'alone', translation: 'один, в одиночестве', example_en: 'I like being alone.', example_ru: 'Мне нравится быть одному.', category: 'lvl2' },
-      { id: 'l2_32', word: 'ready', translation: 'готовый', example_en: 'Are you ready?', example_ru: 'Ты готов?', category: 'lvl2' },
-      { id: 'l2_33', word: 'sure', translation: 'уверенный, конечно', example_en: 'Are you sure?', example_ru: 'Ты уверен?', category: 'lvl2' },
-      { id: 'l2_34', word: 'afraid', translation: 'боящийся, опасающийся', example_en: 'I’m not afraid.', example_ru: 'Мне не страшно.', category: 'lvl2' },
-      { id: 'l2_35', word: 'angry', translation: 'злой, сердитый', example_en: 'Don’t be angry.', example_ru: 'Не злись.', category: 'lvl2' },
-      { id: 'l2_36', word: 'bored', translation: 'заскучавший, скучающий', example_en: 'I’m bored.', example_ru: 'Мне скучно.', category: 'lvl2' },
-      { id: 'l2_37', word: 'excited', translation: 'взволнованный, в предвкушении', example_en: 'I’m excited for tonight!', example_ru: 'Я в предвкушении сегодняшнего вечера!', category: 'lvl2' },
-      { id: 'l2_38', word: 'busy', translation: 'занятый', example_en: 'Sorry, I’m busy right now.', example_ru: 'Извини, я сейчас занят.', category: 'lvl2' },
-      { id: 'l2_39', word: 'free', translation: 'свободный, бесплатный', example_en: 'Are you free this evening?', example_ru: 'Ты свободен сегодня вечером?', category: 'lvl2' },
-      { id: 'l2_40', word: 'mistake', translation: 'ошибка', example_en: 'Everyone makes mistakes.', example_ru: 'Все ошибаются.', category: 'lvl2' },
-      { id: 'l2_41', word: 'choice', translation: 'выбор', example_en: 'Good choice.', example_ru: 'Хороший выбор.', category: 'lvl2' },
-      { id: 'l2_42', word: 'reason', translation: 'причина, повод', example_en: 'Tell me the reason.', example_ru: 'Скажи мне причину.', category: 'lvl2' },
-      { id: 'l2_43', word: 'truth', translation: 'правда', example_en: 'Tell the truth.', example_ru: 'Говори правду.', category: 'lvl2' },
-      { id: 'l2_44', word: 'lie', translation: 'ложь, врать', example_en: 'That’s a lie.', example_ru: 'Это ложь.', category: 'lvl2' },
-      { id: 'l2_45', word: 'secret', translation: 'секрет, тайный', example_en: 'Keep it a secret.', example_ru: 'Держи это в секрете.', category: 'lvl2' },
-      { id: 'l2_46', word: 'plan', translation: 'план, планировать', example_en: 'What’s the plan?', example_ru: 'Какой план?', category: 'lvl2' },
-      { id: 'l2_47', word: 'chance', translation: 'шанс, возможность', example_en: 'Take a chance.', example_ru: 'Рискни, используй шанс.', category: 'lvl2' },
-      { id: 'l2_48', word: 'luck', translation: 'удача', example_en: 'Good luck!', example_ru: 'Удачи!', category: 'lvl2' },
-      { id: 'l2_49', word: 'win', translation: 'побеждать, выигрывать', example_en: 'We can win this.', example_ru: 'Мы можем победить.', category: 'lvl2' },
-      { id: 'l2_50', word: 'lose', translation: 'проигрывать, терять', example_en: 'Don’t lose hope.', example_ru: 'Не теряй надежду.', category: 'lvl2' },
-      { id: 'l2_51', word: 'save', translation: 'сохранять, копить, спасать', example_en: 'Save your progress.', example_ru: 'Сохрани свой прогресс.', category: 'lvl2' },
-      { id: 'l2_52', word: 'spend', translation: 'тратить (деньги, время)', example_en: 'Don’t spend too much.', example_ru: 'Не трать слишком много.', category: 'lvl2' },
-      { id: 'l2_53', word: 'expect', translation: 'ожидать, ждать', example_en: 'I didn’t expect that.', example_ru: 'Я этого не ожидал.', category: 'lvl2' },
-      { id: 'l2_54', word: 'notice', translation: 'замечать, обращать внимание', example_en: 'Did you notice that?', example_ru: 'Ты это заметил?', category: 'lvl2' },
-      { id: 'l2_55', word: 'improve', translation: 'улучшать, становиться лучше', example_en: 'I want to improve my English.', example_ru: 'Я хочу улучшить свой английский.', category: 'lvl2' },
-      { id: 'l2_56', word: 'check', translation: 'проверять, сверять', example_en: 'Check your messages.', example_ru: 'Проверь сообщения.', category: 'lvl2' },
-      { id: 'l2_57', word: 'fix', translation: 'чинить, исправлять', example_en: 'Let’s fix this bug.', example_ru: 'Давай исправим этот баг.', category: 'lvl2' },
-      { id: 'l2_58', word: 'build', translation: 'строить, создавать', example_en: 'We’re building something cool.', example_ru: 'Мы создаём кое-что крутое.', category: 'lvl2' },
-      { id: 'l2_59', word: 'share', translation: 'делиться, расшарить', example_en: 'Share the link.', example_ru: 'Поделись ссылкой.', category: 'lvl2' },
-      { id: 'l2_60', word: 'trust', translation: 'доверять, доверие', example_en: 'I trust you.', example_ru: 'Я тебе доверяю.', category: 'lvl2' },
-      { id: 'l2_61', word: 'doubt', translation: 'сомневаться, сомнение', example_en: 'I have no doubt.', example_ru: 'У меня нет сомнений.', category: 'lvl2' },
-      { id: 'l2_62', word: 'worry', translation: 'беспокоиться, переживать', example_en: 'Don’t worry about it.', example_ru: 'Не переживай из-за этого.', category: 'lvl2' },
-      { id: 'l2_63', word: 'care', translation: 'заботиться, иметь значение', example_en: 'I don’t really care.', example_ru: 'Мне как-то всё равно.', category: 'lvl2' },
-      { id: 'l2_64', word: 'prefer', translation: 'предпочитать', example_en: 'I prefer tea over coffee.', example_ru: 'Я предпочитаю чай кофе.', category: 'lvl2' },
-      { id: 'l2_65', word: 'suppose', translation: 'полагать, допускать', example_en: 'I suppose you’re right.', example_ru: 'Полагаю, ты прав.', category: 'lvl2' },
-      { id: 'l2_66', word: 'realize', translation: 'осознавать, понимать', example_en: 'I didn’t realize it was so late.', example_ru: 'Я не осознавал, что уже так поздно.', category: 'lvl2' },
-      { id: 'l2_67', word: 'avoid', translation: 'избегать', example_en: 'Try to avoid mistakes.', example_ru: 'Старайся избегать ошибок.', category: 'lvl2' },
-      { id: 'l2_68', word: 'allow', translation: 'разрешать, позволять', example_en: 'Time doesn’t allow it.', example_ru: 'Время не позволяет.', category: 'lvl2' },
-      { id: 'l2_69', word: 'promise', translation: 'обещать, обещание', example_en: 'Do you promise?', example_ru: 'Обещаешь?', category: 'lvl2' },
-      { id: 'l2_70', word: 'offer', translation: 'предлагать, предложение', example_en: 'Good offer.', example_ru: 'Хорошее предложение.', category: 'lvl2' },
-      { id: 'l2_71', word: 'accept', translation: 'принимать, соглашаться', example_en: 'I accept the challenge.', example_ru: 'Я принимаю вызов.', category: 'lvl2' },
-      { id: 'l2_72', word: 'refuse', translation: 'отказываться', example_en: 'He refused to help.', example_ru: 'Он отказался помочь.', category: 'lvl2' },
-      { id: 'l2_73', word: 'mention', translation: 'упоминать', example_en: 'Nobody mentioned it.', example_ru: 'Никто об этом не упомянул.', category: 'lvl2' },
-      { id: 'l2_74', word: 'describe', translation: 'описывать', example_en: 'Describe what you see.', example_ru: 'Опиши то, что видишь.', category: 'lvl2' },
-      { id: 'l2_75', word: 'compare', translation: 'сравнивать', example_en: 'Don’t compare yourself to others.', example_ru: 'Не сравнивай себя с другими.', category: 'lvl2' },
-      { id: 'l2_76', word: 'habit', translation: 'привычка', example_en: 'Good habits matter.', example_ru: 'Хорошие привычки важны.', category: 'lvl2' },
-      { id: 'l2_77', word: 'goal', translation: 'цель', example_en: 'Set a clear goal.', example_ru: 'Поставь чёткую цель.', category: 'lvl2' },
-      { id: 'l2_78', word: 'result', translation: 'результат', example_en: 'Great result!', example_ru: 'Отличный результат!', category: 'lvl2' },
-      { id: 'l2_79', word: 'effort', translation: 'усилие, старание', example_en: 'It takes effort.', example_ru: 'Это требует усилий.', category: 'lvl2' },
-      { id: 'l2_80', word: 'experience', translation: 'опыт, переживать опыт', example_en: 'Valuable experience.', example_ru: 'Ценный опыт.', category: 'lvl2' },
-
-      // --- LVL 3: РАЗГОВОР (75 слов/фраз) ---
-      { id: 'l3_1', word: 'figure out', translation: 'разобраться, понять, выяснить', example_en: 'We need to figure out how this works.', example_ru: 'Нам нужно разобраться, как это работает.', category: 'lvl3' },
-      { id: 'l3_2', word: 'make sense', translation: 'иметь смысл, звучать логично', example_en: 'Yeah, that makes total sense.', example_ru: 'Да, в этом есть полный смысл.', category: 'lvl3' },
-      { id: 'l3_3', word: 'never mind', translation: 'не важно, забей', example_en: 'Oh, I found it. Never mind!', example_ru: 'О, я нашёл. Забей!', category: 'lvl3' },
-      { id: 'l3_4', word: 'by the way', translation: 'кстати, между прочим', example_en: 'By the way, where are you?', example_ru: 'Кстати, ты где?', category: 'lvl3' },
-      { id: 'l3_5', word: 'kind of', translation: 'типа того, вроде как', example_en: 'I’m kind of tired today.', example_ru: 'Я сегодня вроде как устал.', category: 'lvl3' },
-      { id: 'l3_6', word: 'up to you', translation: 'решать тебе, как хочешь', example_en: 'Pizza or sushi? Up to you.', example_ru: 'Пицца или суши? Решать тебе.', category: 'lvl3' },
-      { id: 'l3_7', word: 'deal with', translation: 'иметь дело с, справляться с', example_en: 'I can’t deal with this right now.', example_ru: 'Я не могу сейчас с этим разбираться.', category: 'lvl3' },
-      { id: 'l3_8', word: 'end up', translation: 'в итоге оказаться', example_en: 'We ended up staying at home.', example_ru: 'В итоге мы остались дома.', category: 'lvl3' },
-      { id: 'l3_9', word: 'run out of', translation: 'закончиться (о запасах, времени)', example_en: 'My phone ran out of battery.', example_ru: 'На моём телефоне села батарея.', category: 'lvl3' },
-      { id: 'l3_10', word: 'get used to', translation: 'привыкнуть к чему-либо', example_en: 'You will get used to it soon.', example_ru: 'Ты скоро к этому привыкнешь.', category: 'lvl3' },
-      { id: 'l3_11', word: 'hang out', translation: 'тусоваться, проводить время', example_en: 'Let’s hang out this weekend.', example_ru: 'Давай потусим на этих выходных.', category: 'lvl3' },
-      { id: 'l3_12', word: 'look forward to', translation: 'ждать с нетерпением', example_en: 'I look forward to seeing you.', example_ru: 'С нетерпением жду встречи.', category: 'lvl3' },
-      { id: 'l3_13', word: 'fair enough', translation: 'справедливо, логично, окей', example_en: 'You want to sleep early? Fair enough.', example_ru: 'Хочешь лечь пораньше? Справедливо.', category: 'lvl3' },
-      { id: 'l3_14', word: 'worth it', translation: 'стоит того', example_en: 'It was expensive, but totally worth it.', example_ru: 'Было дорого, но оно того стоило.', category: 'lvl3' },
-      { id: 'l3_15', word: 'give up', translation: 'сдаваться, бросать', example_en: 'Don’t give up yet.', example_ru: 'Пока не сдавайся.', category: 'lvl3' },
-      { id: 'l3_16', word: 'wake up', translation: 'просыпаться, будить', example_en: 'I wake up at 8 every day.', example_ru: 'Я просыпаюсь в 8 каждый день.', category: 'lvl3' },
-      { id: 'l3_17', word: 'get up', translation: 'вставать (с кровати)', example_en: 'I don’t want to get up.', example_ru: 'Не хочу вставать.', category: 'lvl3' },
-      { id: 'l3_18', word: 'show up', translation: 'появиться, прийти', example_en: 'He didn’t show up today.', example_ru: 'Он сегодня не пришёл.', category: 'lvl3' },
-      { id: 'l3_19', word: 'come up with', translation: 'придумать (идею, план)', example_en: 'She came up with a great idea.', example_ru: 'Она придумала классную идею.', category: 'lvl3' },
-      { id: 'l3_20', word: 'look for', translation: 'искать', example_en: 'What are you looking for?', example_ru: 'Что ты ищешь?', category: 'lvl3' },
-      { id: 'l3_21', word: 'take care of', translation: 'позаботиться о, присмотреть за', example_en: 'Take care of yourself.', example_ru: 'Береги себя.', category: 'lvl3' },
-      { id: 'l3_22', word: 'get along', translation: 'ладить, хорошо общаться', example_en: 'We get along really well.', example_ru: 'Мы отлично ладим.', category: 'lvl3' },
-      { id: 'l3_23', word: 'find out', translation: 'узнать, выяснить', example_en: 'I’ll find out tomorrow.', example_ru: 'Я узнаю завтра.', category: 'lvl3' },
-      { id: 'l3_24', word: 'put off', translation: 'откладывать (на потом)', example_en: 'Stop putting it off.', example_ru: 'Хватит это откладывать.', category: 'lvl3' },
-      { id: 'l3_25', word: 'calm down', translation: 'успокаиваться, остыть', example_en: 'Calm down, it’s okay.', example_ru: 'Успокойся, всё нормально.', category: 'lvl3' },
-      { id: 'l3_26', word: 'hurry up', translation: 'торопиться, поспешить', example_en: 'Hurry up, we’re late!', example_ru: 'Поторопись, мы опаздываем!', category: 'lvl3' },
-      { id: 'l3_27', word: 'shut up', translation: 'заткнись, хватит болтать', example_en: 'Oh, shut up! That’s not true.', example_ru: 'Да ладно, хватит! Это неправда.', category: 'lvl3' },
-      { id: 'l3_28', word: 'no way', translation: 'не может быть, ни за что', example_en: 'No way! Did you really do that?', example_ru: 'Не может быть! Ты правда это сделал?', category: 'lvl3' },
-      { id: 'l3_29', word: 'my bad', translation: 'мой косяк, моя вина', example_en: 'Oh, my bad! I didn’t see you.', example_ru: 'Ой, мой косяк! Я тебя не заметил.', category: 'lvl3' },
-      { id: 'l3_30', word: 'for sure', translation: 'точно, сто процентов, конечно', example_en: 'I’ll be there for sure.', example_ru: 'Я точно буду там.', category: 'lvl3' },
-      { id: 'l3_31', word: 'so far', translation: 'пока что, на данный момент', example_en: 'So far, so good.', example_ru: 'Пока всё идёт хорошо.', category: 'lvl3' },
-      { id: 'l3_32', word: 'at least', translation: 'по крайней мере, хотя бы', example_en: 'Try at least once.', example_ru: 'Попробуй хотя бы раз.', category: 'lvl3' },
-      { id: 'l3_33', word: 'as soon as possible', translation: 'как можно скорее', example_en: 'Call me ASAP.', example_ru: 'Позвони мне как можно скорее.', category: 'lvl3' },
-      { id: 'l3_34', word: 'to be honest', translation: 'если честно', example_en: 'TBH, I didn’t like it.', example_ru: 'Если честно, мне не понравилось.', category: 'lvl3' },
-      { id: 'l3_35', word: 'in my opinion', translation: 'по моему мнению', example_en: 'IMO, this is the best option.', example_ru: 'По-моему, это лучший вариант.', category: 'lvl3' },
-      { id: 'l3_36', word: 'by mistake', translation: 'по ошибке, случайно', example_en: 'I deleted it by mistake.', example_ru: 'Я удалил это случайно.', category: 'lvl3' },
-      { id: 'l3_37', word: 'on purpose', translation: 'специально, нарочно', example_en: 'Did you do that on purpose?', example_ru: 'Ты сделал это специально?', category: 'lvl3' },
-      { id: 'l3_38', word: 'in fact', translation: 'более того, фактически', example_en: 'In fact, it’s even better.', example_ru: 'Более того, это даже лучше.', category: 'lvl3' },
-      { id: 'l3_39', word: 'instead of', translation: 'вместо', example_en: 'Drink tea instead of coffee.', example_ru: 'Попей чай вместо кофе.', category: 'lvl3' },
-      { id: 'l3_40', word: 'because of', translation: 'из-за', example_en: 'We stayed home because of rain.', example_ru: 'Мы остались дома из-за дождя.', category: 'lvl3' },
-      { id: 'l3_41', word: 'make progress', translation: 'делать успехи, продвигаться', example_en: 'You’re making great progress!', example_ru: 'У тебя отличный прогресс!', category: 'lvl3' },
-      { id: 'l3_42', word: 'take a break', translation: 'сделать перерыв', example_en: 'Let’s take a 5-minute break.', example_ru: 'Давай сделаем 5-минутный перерыв.', category: 'lvl3' },
-      { id: 'l3_43', word: 'keep in touch', translation: 'оставаться на связи', example_en: 'Let’s keep in touch!', example_ru: 'Давай оставаться на связи!', category: 'lvl3' },
-      { id: 'l3_44', word: 'out of nowhere', translation: 'из ниоткуда, внезапно', example_en: 'He showed up out of nowhere.', example_ru: 'Он появился буквально из ниоткуда.', category: 'lvl3' },
-      { id: 'l3_45', word: 'sounds good', translation: 'звучит неплохо, договорились', example_en: '— See you at 7? — Sounds good.', example_ru: '— Увидимся в 7? — Договорились.', category: 'lvl3' },
-      { id: 'l3_46', word: 'same here', translation: 'взаимно, у меня так же', example_en: '— I’m starving. — Same here.', example_ru: '— Я ужасно голоден. — Я тоже.', category: 'lvl3' },
-      { id: 'l3_47', word: 'get stuck', translation: 'застрять, затупить на задаче', example_en: 'I got stuck on this level.', example_ru: 'Я застрял на этом уровне.', category: 'lvl3' },
-      { id: 'l3_48', word: 'catch up', translation: 'нагнать, наверстать, поболтать', example_en: 'Let’s catch up soon.', example_ru: 'Давай скоро поболтаем / наверстаем.', category: 'lvl3' },
-      { id: 'l3_49', word: 'count on', translation: 'рассчитывать на кого-то', example_en: 'You can count on me.', example_ru: 'Можешь на меня рассчитывать.', category: 'lvl3' },
-      { id: 'l3_50', word: 'turn on', translation: 'включать (свет, звук, режим)', example_en: 'Turn on the sound.', example_ru: 'Включи звук.', category: 'lvl3' },
-      { id: 'l3_51', word: 'turn off', translation: 'выключать', example_en: 'Turn off notifications.', example_ru: 'Выключи уведомления.', category: 'lvl3' },
-      { id: 'l3_52', word: 'look after', translation: 'присматривать за, заботиться', example_en: 'Who’s looking after the dog?', example_ru: 'Кто присматривает за собакой?', category: 'lvl3' },
-      { id: 'l3_53', word: 'give back', translation: 'возвращать, отдавать обратно', example_en: 'Give it back when you’re done.', example_ru: 'Верни, когда закончишь.', category: 'lvl3' },
-      { id: 'l3_54', word: 'pick up', translation: 'подбирать, забирать, подхватывать', example_en: 'I’ll pick you up at six.', example_ru: 'Я заеду за тобой в шесть.', category: 'lvl3' },
-      { id: 'l3_55', word: 'drop off', translation: 'завозить, высаживать по пути', example_en: 'I can drop you off home.', example_ru: 'Я могу подвезти тебя до дома.', category: 'lvl3' },
-      { id: 'l3_56', word: 'break down', translation: 'ломаться, расклеиться', example_en: 'My car broke down.', example_ru: 'Моя машина сломалась.', category: 'lvl3' },
-      { id: 'l3_57', word: 'set up', translation: 'настраивать, организовывать', example_en: 'Let’s set up the app.', example_ru: 'Давай настроим приложение.', category: 'lvl3' },
-      { id: 'l3_58', word: 'work out', translation: 'тренироваться, всё наладится', example_en: 'Everything will work out.', example_ru: 'Всё наладится / разрулится.', category: 'lvl3' },
-      { id: 'l3_59', word: 'mess up', translation: 'накосячить, испортить', example_en: 'I messed up the timing.', example_ru: 'Я накосячил со временем.', category: 'lvl3' },
-      { id: 'l3_60', word: 'chill out', translation: 'расслабиться, остыть', example_en: 'Chill out, it’s not a big deal.', example_ru: 'Расслабься, это не проблема.', category: 'lvl3' },
-      { id: 'l3_61', word: 'check out', translation: 'заценить, глянуть, выписаться', example_en: 'Check out this new feature.', example_ru: 'Зацени эту новую фичу.', category: 'lvl3' },
-      { id: 'l3_62', word: 'go ahead', translation: 'действуй, начинай, валяй', example_en: 'Go ahead, I’m listening.', example_ru: 'Валяй, я слушаю.', category: 'lvl3' },
-      { id: 'l3_63', word: 'hang on', translation: 'погоди, держись', example_en: 'Hang on a second!', example_ru: 'Погоди секунду!', category: 'lvl3' },
-      { id: 'l3_64', word: 'back and forth', translation: 'туда-сюда, взад-вперёд', example_en: 'We went back and forth for hours.', example_ru: 'Мы гоняли туда-сюда часами.', category: 'lvl3' },
-      { id: 'l3_65', word: 'step by step', translation: 'шаг за шагом, постепенно', example_en: 'We’ll do it step by step.', example_ru: 'Сделаем это шаг за шагом.', category: 'lvl3' },
-      { id: 'l3_66', word: 'once in a while', translation: 'изредка, время от времени', example_en: 'I eat fast food once in a while.', example_ru: 'Я ем фастфуд время от времени.', category: 'lvl3' },
-      { id: 'l3_67', word: 'all of a sudden', translation: 'вдруг, внезапно', example_en: 'All of a sudden it started raining.', example_ru: 'Вдруг пошёл дождь.', category: 'lvl3' },
-      { id: 'l3_68', word: 'on the other hand', translation: 'с другой стороны', example_en: 'On the other hand, it’s cheap.', example_ru: 'С другой стороны, это дёшево.', category: 'lvl3' },
-      { id: 'l3_69', word: 'as a matter of fact', translation: 'вообще-то, на самом деле', example_en: 'As a matter of fact, I agree.', example_ru: 'Вообще-то я согласен.', category: 'lvl3' },
-      { id: 'l3_70', word: 'get a grip', translation: 'возьми себя в руки', example_en: 'Come on, get a grip!', example_ru: 'Давай, возьми себя в руки!', category: 'lvl3' },
-      { id: 'l3_71', word: 'cut it out', translation: 'прекрати, хватит', example_en: 'Cut it out, you’re distracting me.', example_ru: 'Хватит, ты меня отвлекаешь.', category: 'lvl3' },
-      { id: 'l3_72', word: 'beats me', translation: 'понятия не имею, без понятия', example_en: '— How did that happen? — Beats me.', example_ru: '— Как это случилось? — Без понятия.', category: 'lvl3' },
-      { id: 'l3_73', word: 'my point exactly', translation: 'именно это я и хотел сказать', example_en: 'That’s my point exactly.', example_ru: 'Именно об этом я и говорю.', category: 'lvl3' },
-      { id: 'l3_74', word: 'take it easy', translation: 'не напрягайся, потихоньку', example_en: 'Take it easy today.', example_ru: 'Сегодня без напряга.', category: 'lvl3' },
-      { id: 'l3_75', word: 'good to know', translation: 'буду знать, полезно знать', example_en: 'Oh, good to know!', example_ru: 'О, буду знать!', category: 'lvl3' },
-
-      // --- МЕМЫ И СЛЕНГ (50 слов/фраз) ---
-      { id: 'm1', word: 'no cap', translation: 'без вранья, реально, зуб даю', example_en: 'That’s the best burger I ever had, no cap.', example_ru: 'Это лучший бургер в моей жизни, без вранья.', category: 'meme' },
-      { id: 'm2', word: 'lowkey', translation: 'слегка, втайне, по-тихому', example_en: 'I lowkey want to skip the gym today.', example_ru: 'Я втайне хочу сегодня прогулять зал.', category: 'meme' },
-      { id: 'm3', word: 'bet', translation: 'по рукам, договорились, сто проц', example_en: '— See you at 8? — Bet.', example_ru: '— Увидимся в 8? — По рукам.', category: 'meme' },
-      { id: 'm4', word: 'cooked', translation: 'конец, попал, всё пропало', example_en: 'I didn’t study at all, I’m cooked.', example_ru: 'Я вообще не готовился, мне хана.', category: 'meme' },
-      { id: 'm5', word: 'vibe', translation: 'атмосфера, настроение, вайб', example_en: 'This place has a really chill vibe.', example_ru: 'У этого места очень расслабленный вайб.', category: 'meme' },
-      { id: 'm6', word: 'fr (for real)', translation: 'реально, серьёзно, жиза', example_en: 'Monday mornings are the worst, fr.', example_ru: 'Утро понедельника — худшее время, реально.', category: 'meme' },
-      { id: 'm7', word: 'sus', translation: 'подозрительный, мутный', example_en: 'Why is he acting so sus today?', example_ru: 'Почему он ведёт себя так подозрительно сегодня?', category: 'meme' },
-      { id: 'm8', word: 'rizz', translation: 'харизма, умение очаровать', example_en: 'He has unspoken rizz.', example_ru: 'У него невероятная харизма.', category: 'meme' },
-      { id: 'm9', word: 'touch grass', translation: 'выйди на улицу, проветрись от сети', example_en: 'You’ve been gaming for 12 hours, go touch grass.', example_ru: 'Ты играешь 12 часов подряд, выйди потрогай траву.', category: 'meme' },
-      { id: 'm10', word: 'valid', translation: 'годный, по факту, принимается', example_en: 'Honestly, that’s a valid point.', example_ru: 'Честно говоря, это аргумент по факту.', category: 'meme' },
-      { id: 'm11', word: 'cringe', translation: 'испанский стыд, кринж', example_en: 'That old video of me is pure cringe.', example_ru: 'То моё старое видео — чистый кринж.', category: 'meme' },
-      { id: 'm12', word: 'NPC', translation: 'бот, человек без своего мнения', example_en: 'He talks like an NPC.', example_ru: 'Он разговаривает как бот из игры.', category: 'meme' },
-      { id: 'm13', word: 'GOAT', translation: 'легенда, величайший за всё время', example_en: 'Messi is the GOAT.', example_ru: 'Месси — величайший.', category: 'meme' },
-      { id: 'm14', word: 'salty', translation: 'обиженный, токсичный от проигрыша', example_en: 'Don’t be so salty, it’s just a game.', example_ru: 'Не будь таким токсиком, это просто игра.', category: 'meme' },
-      { id: 'm15', word: 'ghosting', translation: 'игнорить, резко пропасть из чата', example_en: 'We talked for a week and then she started ghosting me.', example_ru: 'Мы общались неделю, а потом она начала меня игнорить.', category: 'meme' },
-      { id: 'm16', word: 'flex', translation: 'понтоваться, хвастаться', example_en: 'Weird flex, but okay.', example_ru: 'Странный понт, но ладно.', category: 'meme' },
-      { id: 'm17', word: 'highkey', translation: 'открыто, в открытую, жёстко', example_en: 'I highkey love this song.', example_ru: 'Я открыто обожаю этот трек.', category: 'meme' },
-      { id: 'm18', word: 'mid', translation: 'так себе, середнячок, ни о чём', example_en: 'The movie was kinda mid.', example_ru: 'Фильм был так себе, середнячок.', category: 'meme' },
-      { id: 'm19', word: 'slay', translation: 'разрывать, делать на максимуме, топ', example_en: 'You slayed that presentation!', example_ru: 'Ты просто разнёс эту презентацию!', category: 'meme' },
-      { id: 'm20', word: 'based', translation: 'база, по фактам, круто и честно', example_en: 'That’s a based take.', example_ru: 'Это чистая база.', category: 'meme' },
-      { id: 'm21', word: 'delulu', translation: 'в своих фантазиях, оторванный от реала', example_en: 'We’re being a little delulu today.', example_ru: 'Мы сегодня чуть-чуть в своих фантазиях.', category: 'meme' },
-      { id: 'm22', word: 'main character', translation: 'главный герой (своей жизни / сцены)', example_en: 'Walking in slow motion like the main character.', example_ru: 'Идёт в замедленной съёмке как главный герой.', category: 'meme' },
-      { id: 'm23', word: 'clout', translation: 'хайп, популярность, вес в сети', example_en: 'He’s just doing it for clout.', example_ru: 'Он делает это чисто ради хайпа.', category: 'meme' },
-      { id: 'm24', word: 'simp', translation: 'подкаблучник, залипающий на кого-то', example_en: 'Don’t be a simp.', example_ru: 'Не залипай так жёстко.', category: 'meme' },
-      { id: 'm25', word: 'cap', translation: 'враньё, сказки, треп', example_en: 'Stop the cap!', example_ru: 'Хватит врать / заливать!', category: 'meme' },
-      { id: 'm26', word: 'drip', translation: 'стиль, крутой прикид, лухари-вайб', example_en: 'Bro’s drip is crazy.', example_ru: 'Прикид у бро просто пушка.', category: 'meme' },
-      { id: 'm27', word: 'mood', translation: 'жиза, моё состояние сейчас', example_en: 'Sleeping all day — big mood.', example_ru: 'Спать весь день — максимальная жиза.', category: 'meme' },
-      { id: 'm28', word: 'tea', translation: 'сплетни, горячие новости, подробности', example_en: 'Spill the tea!', example_ru: 'Выкладывай все подробности / сплетни!', category: 'meme' },
-      { id: 'm29', word: 'bussin', translation: 'бомба, нереально вкусно/круто', example_en: 'This pizza is bussin.', example_ru: 'Эта пицца просто бомба.', category: 'meme' },
-      { id: 'm30', word: 'ick', translation: 'резкое отвращение, «фу, отвернуло»', example_en: 'Instant ick.', example_ru: 'Мгновенное отвращение / отвернуло.', category: 'meme' },
-      { id: 'm31', word: 'aura', translation: 'аура, вайб крутости или позора', example_en: 'Minus 1000 aura points.', example_ru: 'Минус 1000 очков ауры.', category: 'meme' },
-      { id: 'm32', word: 'locked in', translation: 'в потоке, полностью сфокусирован', example_en: 'Time to lock in and finish this.', example_ru: 'Пора собраться в поток и добить это.', category: 'meme' },
-      { id: 'm33', word: 'AFK', translation: 'отошёл от компа, не на связи', example_en: 'Brb, going AFK for 5 minutes.', example_ru: 'Сейчас вернусь, отойду на 5 минут.', category: 'meme' },
-      { id: 'm34', word: 'BRB', translation: 'сейчас вернусь', example_en: 'BRB, grabbing water.', example_ru: 'Сейчас вернусь, возьму воды.', category: 'meme' },
-      { id: 'm35', word: 'IDK', translation: 'хз, не знаю', example_en: 'IDK what happened.', example_ru: 'Хз, что случилось.', category: 'meme' },
-      { id: 'm36', word: 'SMH', translation: 'рукалицо, качаю головой с укором', example_en: 'You forgot again? SMH.', example_ru: 'Опять забыл? Рукалицо.', category: 'meme' },
-      { id: 'm37', word: 'L / W', translation: 'проигрыш / победа (фейл / топ)', example_en: 'Big W today.', example_ru: 'Сегодня крупная победа / топ.', category: 'meme' },
-      { id: 'm38', word: 'touché', translation: 'принято, метко подмечено', example_en: 'Fair point, touché.', example_ru: 'Справедливо, метко подмечено.', category: 'meme' },
-      { id: 'm39', word: 'say less', translation: 'больше не говори, всё ясно, погнали', example_en: '— Pizza at 8? — Say less.', example_ru: '— Пицца в 8? — Всё ясно, погнали.', category: 'meme' },
-      { id: 'm40', word: 'rent free', translation: 'засело в голове, не выходит из мыслей', example_en: 'This song has been living in my head rent free.', example_ru: 'Этот трек поселился у меня в голове и не выходит.', category: 'meme' },
-      { id: 'm41', word: 'let him cook', translation: 'не мешай, дай ему доделать', example_en: 'Hold on, let him cook.', example_ru: 'Погоди, дай ему довести до конца.', category: 'meme' },
-      { id: 'm42', word: 'it’s giving', translation: 'от этого прямо веет чем-то', example_en: 'It’s giving main character energy.', example_ru: 'От этого прямо веет вайбом главного героя.', category: 'meme' },
-      { id: 'm43', word: 'era', translation: 'эра, период какого-то вайба', example_en: 'I’m in my focus era.', example_ru: 'Я сейчас в своей эре фокуса.', category: 'meme' },
-      { id: 'm44', word: 'yapping', translation: 'трепаться, нести много лишнего', example_en: 'Bro is yapping again.', example_ru: 'Бро опять затрещал без остановки.', category: 'meme' },
-      { id: 'm45', word: 'skibidi', translation: 'абсурдный мем-словечко без смысла', example_en: 'Pure internet brainrot.', example_ru: 'Чистый мемный абсурд из тиктока.', category: 'meme' },
-      { id: 'm46', word: 'sigma', translation: 'одиночка-волк, крутой сам по себе', example_en: 'Classic sigma meme.', example_ru: 'Классический мем про «волка-одиночку».', category: 'meme' },
-      { id: 'm47', word: 'glazed', translation: 'перехваливать, нахваливать до абсурда', example_en: 'Everyone is glazing that game.', example_ru: 'Все перехваливают эту игру.', category: 'meme' },
-      { id: 'm48', word: 'chopped', translation: 'стрёмный на вид, не очень удачный', example_en: 'That haircut looks chopped.', example_ru: 'Эта стрижка выглядит так себе.', category: 'meme' },
-      { id: 'm49', word: 'clocked', translation: 'раскусил, спалил намерения', example_en: 'I clocked that immediately.', example_ru: 'Я это сразу раскусил.', category: 'meme' },
-      { id: 'm50', word: 'on sight', translation: 'сразу при встрече, без раздумий', example_en: 'Instant skip on sight.', example_ru: 'Скип сразу при виде.', category: 'meme' }
+    const FALLBACK_WORDS = [
+      { id: 'f1', word: 'understand', translation: 'понимать', example_en: 'I understand you.', example_ru: 'Я тебя понимаю.', category: 'lvl1' },
+      { id: 'f2', word: 'know', translation: 'знать', example_en: 'I don’t know.', example_ru: 'Я не знаю.', category: 'lvl1' },
+      { id: 'f3', word: 'want', translation: 'хотеть', example_en: 'I want to sleep.', example_ru: 'Я хочу спать.', category: 'lvl1' },
+      { id: 'f4', word: 'need', translation: 'нуждаться, нужно', example_en: 'I need more time.', example_ru: 'Мне нужно больше времени.', category: 'lvl1' },
+      { id: 'f5', word: 'actually', translation: 'на самом деле, вообще-то', example_en: 'I actually liked the movie.', example_ru: 'Мне на самом деле понравился фильм.', category: 'lvl2' },
+      { id: 'f6', word: 'anyway', translation: 'в любом случае, короче', example_en: 'Anyway, let’s get back to work.', example_ru: 'Короче, давай вернёмся к работе.', category: 'lvl2' },
+      { id: 'f7', word: 'figure out', translation: 'разобраться, понять, выяснить', example_en: 'We need to figure out how this works.', example_ru: 'Нам нужно разобраться, как это работает.', category: 'lvl3' },
+      { id: 'f8', word: 'make sense', translation: 'иметь смысл, звучать логично', example_en: 'Yeah, that makes total sense.', example_ru: 'Да, в этом есть полный смысл.', category: 'lvl3' },
+      { id: 'f9', word: 'no cap', translation: 'без вранья, реально, зуб даю', example_en: 'That’s the best burger I ever had, no cap.', example_ru: 'Это лучший бургер в моей жизни, без вранья.', category: 'meme' },
+      { id: 'f10', word: 'lowkey', translation: 'слегка, втайне, по-тихому', example_en: 'I lowkey want to skip the gym today.', example_ru: 'Я втайне хочу сегодня прогулять зал.', category: 'meme' },
+      { id: 'f11', word: 'bet', translation: 'по рукам, договорились, сто проц', example_en: '— See you at 8? — Bet.', example_ru: '— Увидимся в 8? — По рукам.', category: 'meme' },
+      { id: 'f12', word: 'cooked', translation: 'конец, попал, всё пропало', example_en: 'I didn’t study at all, I’m cooked.', example_ru: 'Я вообще не готовился, мне хана.', category: 'meme' }
     ];
 
-    const STORAGE_KEY_WORDS = 'eng_vibe_words_v4';
-    const STORAGE_KEY_META = 'eng_vibe_meta_v4';
-    const OLD_WORDS_KEYS = ['eng_vibe_words_v3', 'eng_vibe_words_v2', 'eng_vibe_words_v1'];
-    const OLD_META_KEYS = ['eng_vibe_meta_v3', 'eng_vibe_meta_v2', 'eng_vibe_meta_v1'];
+    const EXTERNAL_WORDS_URL = './words.json';
+    const STORAGE_KEY_WORDS = 'eng_vibe_words_v5';
+    const STORAGE_KEY_META = 'eng_vibe_meta_v5';
+    const STORAGE_KEY_JSON_CACHE = 'eng_vibe_external_json_cache_v1';
+    const OLD_WORDS_KEYS = ['eng_vibe_words_v4', 'eng_vibe_words_v3', 'eng_vibe_words_v2', 'eng_vibe_words_v1'];
+    const OLD_META_KEYS = ['eng_vibe_meta_v4', 'eng_vibe_meta_v3', 'eng_vibe_meta_v2', 'eng_vibe_meta_v1'];
 
     const REMOVED_LVL1_WORDS = new Set([
       'yes', 'no', 'please', 'thank you', 'sorry', 'hello', 'bye',
@@ -735,14 +467,14 @@
       toastMsg: document.getElementById('toast-msg'),
     };
 
-    function normalizeWord(item, starterMatch = null) {
+    function normalizeWord(item, sourceMatch = null) {
       return {
-        id: starterMatch?.id || item.id || ('w_' + Math.random().toString(36).slice(2, 9)),
+        id: sourceMatch?.id || item.id || ('w_' + Math.random().toString(36).slice(2, 9)),
         word: String(item.word || '').trim(),
         translation: String(item.translation || '').trim(),
-        example_en: String(item.example_en || starterMatch?.example_en || '').trim(),
-        example_ru: String(item.example_ru || starterMatch?.example_ru || '').trim(),
-        category: CATEGORY_META[item.category] ? item.category : (starterMatch?.category || 'lvl2'),
+        example_en: String(item.example_en || sourceMatch?.example_en || '').trim(),
+        example_ru: String(item.example_ru || sourceMatch?.example_ru || '').trim(),
+        category: CATEGORY_META[item.category] ? item.category : (sourceMatch?.category || 'lvl2'),
         status: ['new', 'learning', 'learned'].includes(item.status) ? item.status : 'new',
         streakRight: Number.isFinite(item.streakRight) ? item.streakRight : 0
       };
@@ -756,59 +488,17 @@
       return null;
     }
 
-    function initApp() {
-      loadData();
+    async function initApp() {
+      loadLocalMeta();
+      loadInitialWords();
       updateStatsUI();
       bindEvents();
       pickNextCard();
+      await syncExternalWordsJson();
     }
 
-    function loadData() {
+    function loadLocalMeta() {
       try {
-        const rawWords = readFirstStorage([STORAGE_KEY_WORDS, ...OLD_WORDS_KEYS]);
-        const starterNormalized = STARTER_WORDS.map(w => normalizeWord(w, w));
-        const starterByWord = new Map(starterNormalized.map(w => [w.word.toLowerCase(), w]));
-
-        if (rawWords) {
-          const parsed = JSON.parse(rawWords);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const migrated = parsed
-              .filter(item => item && item.word && item.translation)
-              .filter(item => {
-                const lower = String(item.word).trim().toLowerCase();
-                const isOldStarter = String(item.id || '').startsWith('l1_') || String(item.id || '').startsWith('l2_') || String(item.id || '').startsWith('l3_') || String(item.id || '').startsWith('m');
-                if (isOldStarter && REMOVED_LVL1_WORDS.has(lower)) return false;
-                return true;
-              })
-              .map(item => {
-                const match = starterByWord.get(String(item.word).trim().toLowerCase()) || null;
-                const norm = normalizeWord(item, match);
-                if (match) {
-                  norm.category = match.category;
-                }
-                return norm;
-              });
-
-            const existingLower = new Set(migrated.map(w => w.word.toLowerCase()));
-            const missingStarter = starterNormalized.filter(sw => !existingLower.has(sw.word.toLowerCase()));
-            state.words = [...migrated, ...missingStarter];
-          } else {
-            state.words = starterNormalized.map(w => ({ ...w }));
-          }
-        } else {
-          state.words = starterNormalized.map(w => ({ ...w }));
-        }
-
-        const seen = new Set();
-        state.words = state.words.filter(w => {
-          const key = w.word.toLowerCase();
-          if (!key || seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-
-        saveWords();
-
         const rawMeta = readFirstStorage([STORAGE_KEY_META, ...OLD_META_KEYS]);
         if (rawMeta) {
           const meta = JSON.parse(rawMeta);
@@ -820,11 +510,97 @@
           state.sessionCount = Number.isFinite(meta.sessionCount) && meta.sessionCount >= 0 ? meta.sessionCount : 0;
           saveMeta();
         }
-      } catch (e) {
-        state.words = STARTER_WORDS.map(w => normalizeWord(w, w));
+      } catch (e) {}
+      syncFilterButtonsUI();
+    }
+
+    function mergeWordsList(baseWords, incomingCatalog) {
+      const catalogNormalized = incomingCatalog
+        .filter(item => item && item.word && item.translation)
+        .map(w => normalizeWord(w, w));
+
+      const catalogByWord = new Map(catalogNormalized.map(w => [w.word.toLowerCase(), w]));
+
+      const cleanedBase = baseWords
+        .filter(item => item && item.word && item.translation)
+        .filter(item => {
+          const lower = String(item.word).trim().toLowerCase();
+          const isStarterId = /^(l1_|l2_|l3_|m|f)\d+/.test(String(item.id || ''));
+          return !(isStarterId && REMOVED_LVL1_WORDS.has(lower));
+        })
+        .map(item => {
+          const match = catalogByWord.get(String(item.word).trim().toLowerCase()) || null;
+          const norm = normalizeWord(item, match);
+          if (match) {
+            norm.category = match.category;
+            norm.translation = match.translation || norm.translation;
+            norm.example_en = match.example_en || norm.example_en;
+            norm.example_ru = match.example_ru || norm.example_ru;
+          }
+          return norm;
+        });
+
+      const seen = new Set();
+      const result = [];
+
+      for (const item of cleanedBase) {
+        const key = item.word.toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        result.push(item);
       }
 
-      syncFilterButtonsUI();
+      for (const item of catalogNormalized) {
+        const key = item.word.toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        result.push(item);
+      }
+
+      return result;
+    }
+
+    function loadInitialWords() {
+      try {
+        const rawWords = readFirstStorage([STORAGE_KEY_WORDS, ...OLD_WORDS_KEYS]);
+        const cachedJson = localStorage.getItem(STORAGE_KEY_JSON_CACHE);
+        let catalog = FALLBACK_WORDS;
+
+        if (cachedJson) {
+          const parsedCache = JSON.parse(cachedJson);
+          if (Array.isArray(parsedCache) && parsedCache.length > 0) {
+            catalog = parsedCache;
+          }
+        }
+
+        const existingList = rawWords ? JSON.parse(rawWords) : [];
+        state.words = mergeWordsList(Array.isArray(existingList) ? existingList : [], catalog);
+        saveWords();
+      } catch (e) {
+        state.words = FALLBACK_WORDS.map(w => normalizeWord(w, w));
+      }
+    }
+
+    async function syncExternalWordsJson() {
+      try {
+        const response = await fetch(`${EXTERNAL_WORDS_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) return;
+
+        const prevCount = state.words.length;
+        localStorage.setItem(STORAGE_KEY_JSON_CACHE, JSON.stringify(data));
+        state.words = mergeWordsList(state.words, data);
+        saveWords();
+
+        const addedDiff = state.words.length - prevCount;
+        if (addedDiff > 0) {
+          showToast('📚', `Подгружено новых слов из words.json: +${addedDiff}`);
+          if (!state.currentCard) pickNextCard();
+        }
+      } catch (err) {
+        // Если words.json ещё не создан или нет сети — тихо работаем на кэше/резервном списке
+      }
     }
 
     function saveWords() {
@@ -1273,12 +1049,12 @@
 
           if (valid.length === 0) throw new Error('No valid words');
 
-          state.words = valid;
+          state.words = mergeWordsList(state.words, valid);
           state.recentIds = [];
           saveWords();
           renderDictionaryList();
           pickNextCard();
-          showToast('✅', `Загружено слов: ${valid.length}`);
+          showToast('✅', `Объединено слов: ${state.words.length}`);
         } catch (err) {
           showToast('❌', 'Неверный формат JSON файла');
         }
