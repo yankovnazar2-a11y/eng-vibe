@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- iOS PWA / Home Screen App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ENG Vibe" />
+  <meta name="theme-color" content="#0d0f12" />
+  
+  <title>ENG Vibe — Тренажёр слов и мемов</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgBase: '#0d0f12',
+            bgCard: '#161920',
+            bgElevated: '#1e222b',
+            borderSubtle: '#262b36',
+            accentPrimary: '#6366f1',
+            accentMeme: '#ec4899',
+            accentBase: '#06b6d4',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Safe area handling for iPhone notch & home indicator */
+    body {
+      background-color: #0d0f12;
+      color: #f3f4f6;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262b36;
+      border-radius: 9999px;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-card {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Allow text selection inside inputs */
+    input, textarea, select {
+      user-select: text;
+    }
+
+    /* Hide scrollbar for horizontal level pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500/30">
+
+  <!-- TOP HEADER & COMPACT STATS -->
+  <header class="w-full max-w-xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 font-extrabold text-white text-sm tracking-tight">
+        EN
+      </div>
+      <div>
+        <h1 class="text-base font-bold leading-none tracking-tight text-white">ENG Vibe</h1>
+        <div class="flex items-center gap-2 mt-1 text-xs text-gray-400 font-medium">
+          <span class="flex items-center gap-1 text-emerald-400" title="Выучено">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="stat-learned">0</span>
+          </span>
+          <span class="text-gray-600">•</span>
+          <span class="flex items-center gap-1 text-amber-400" title="В процессе">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+            <span id="stat-learning">0</span>
+          </span>
+          <span class="text-gray-600">•</span>
+          <span class="flex items-center gap-1 text-orange-400" title="Дней подряд">
+            🔥 <span id="stat-streak">1</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Icon Buttons (Add Word & Dictionary) -->
+    <div class="flex items-center gap-2">
+      <button id="btn-open-dict" aria-label="Словарь" class="p-2.5 rounded-xl bg-[#161920] hover:bg-[#1e222b] active:scale-95 border border-[#262b36] text-gray-300 transition flex items-center gap-1.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span class="hidden sm:inline text-xs font-medium">Словарь</span>
+      </button>
+
+      <button id="btn-open-add" aria-label="Добавить слово" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white shadow-md shadow-indigo-600/20 transition flex items-center gap-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="hidden sm:inline text-xs font-semibold pr-1">Добавить</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="w-full max-w-xl mx-auto px-4 flex-1 flex flex-col justify-center py-2 gap-3">
+    
+    <!-- CONTROLS BAR: Progressive Level Pills + Mode Toggle -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Horizontally Scrollable Category / Level Filter -->
+      <div class="flex items-center bg-[#161920] p-1 rounded-xl border border-[#262b36] text-xs font-semibold overflow-x-auto no-scrollbar gap-1">
+        <button data-cat="lvl1" class="cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Lvl 1: Старт</button>
+        <button data-cat="lvl2" class="cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200">Lvl 2: База</button>
+        <button data-cat="lvl3" class="cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200">Lvl 3: Разговор</button>
+        <button data-cat="meme" class="cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200">Мемы 🔥</button>
+        <button data-cat="all" class="cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200">Всё</button>
+      </div>
+
+      <!-- Mode Switcher & Auto-Speak Toggle -->
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <button id="btn-autospeak" class="px-2.5 py-1.5 rounded-xl bg-[#161920] hover:bg-[#1e222b] border border-[#262b36] text-xs font-semibold text-gray-400 transition flex items-center gap-1" title="Авто-озвучка новых карточек">
+          <span id="autospeak-dot" class="w-2 h-2 rounded-full bg-gray-600"></span>
+          <span>Авто-звук</span>
+        </button>
+
+        <div class="flex items-center bg-[#161920] p-1 rounded-xl border border-[#262b36] text-xs font-semibold">
+          <button data-mode="quiz" class="mode-btn px-2.5 py-1.5 rounded-lg transition bg-indigo-600 text-white flex items-center gap-1" title="Тест из 4 вариантов">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Тест</span>
+          </button>
+          <button data-mode="flip" class="mode-btn px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200 flex items-center gap-1" title="Карточки-перевёртыши">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Карточки</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION PROGRESS BAR (10-word micro-session) -->
+    <div class="w-full flex items-center gap-2.5">
+      <div class="flex-1 h-1.5 bg-[#161920] rounded-full overflow-hidden border border-[#262b36]/60">
+        <div id="session-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+      </div>
+      <span id="session-label" class="text-[11px] font-mono text-gray-400">0/10</span>
+    </div>
+
+    <!-- FLASHCARD CONTAINER -->
+    <div id="card-container" class="animate-card relative w-full bg-[#161920] border border-[#262b36] rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col justify-between min-h-[250px] sm:min-h-[280px] transition-colors">
+      
+      <!-- Card Top Meta: Category Badge + Status + Audio Button -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="card-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/20">
+            База
+          </span>
+          <span id="card-status-dot" class="w-2 h-2 rounded-full bg-gray-500" title="Статус изучения"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Toggle Context Example Button -->
+          <button id="btn-toggle-hint" class="p-2 rounded-xl bg-[#1e222b] hover:bg-[#262b36] active:scale-95 text-gray-300 border border-[#262b36] transition text-xs font-medium flex items-center gap-1" title="Показать/скрыть пример">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-[11px]">Пример</span>
+          </button>
+
+          <!-- TTS Speak Word Button -->
+          <button id="btn-speak" class="p-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-400 border border-indigo-500/25 transition" title="Озвучить (Клавиша S)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card Center: Word + Transcription + Optional Context -->
+      <div id="card-body-click" class="my-auto py-4 text-center flex flex-col items-center justify-center cursor-pointer">
+        <h2 id="card-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white break-words max-w-full">
+          actually
+        </h2>
+        <p id="card-note" class="mt-1.5 text-xs sm:text-sm font-mono text-gray-400">
+          [ˈæktʃuəli]
+        </p>
+
+        <!-- Revealed Translation (for Flip mode or after Quiz answer) -->
+        <div id="card-translation-box" class="hidden mt-4 pt-3 border-t border-[#262b36] w-full">
+          <p id="card-translation" class="text-xl sm:text-2xl font-bold text-emerald-400">
+            вообще-то, на самом деле
+          </p>
+        </div>
+
+        <!-- Example Sentence Box -->
+        <div id="card-example-box" class="hidden mt-3.5 px-3.5 py-2.5 rounded-2xl bg-[#0d0f12]/80 border border-[#262b36] w-full text-left">
+          <div class="flex items-start justify-between gap-2">
+            <p id="card-example-en" class="text-xs sm:text-sm text-gray-200 font-medium leading-relaxed">
+              "I actually liked the movie."
+            </p>
+            <button id="btn-speak-example" class="shrink-0 p-1 rounded-lg text-gray-400 hover:text-indigo-400 transition" title="Озвучить фразу">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+          </div>
+          <p id="card-example-ru" class="text-xs text-gray-400 mt-1">
+            «Мне на самом деле понравился этот фильм».
+          </p>
+        </div>
+      </div>
+
+      <!-- Card Bottom Hint for Flip Mode -->
+      <div id="flip-tap-hint" class="hidden text-center text-[11px] text-gray-500 font-medium">
+        Нажми на карточку или <span class="font-mono text-gray-400">Пробел</span>, чтобы перевернуть
+      </div>
+    </div>
+
+    <!-- INTERACTION AREA: Quiz Options OR Flip Rating Buttons -->
+    <div id="controls-area" class="w-full pt-1">
+      <!-- QUIZ MODE: 4 Buttons -->
+      <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- FLIP MODE: Reveal or Rate -->
+      <div id="flip-controls" class="hidden flex flex-col gap-2.5">
+        <button id="btn-flip-reveal" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition">
+          Показать перевод
+        </button>
+
+        <div id="flip-rate-btns" class="hidden grid grid-cols-2 gap-2.5">
+          <button id="btn-rate-hard" class="py-3.5 rounded-2xl bg-[#161920] hover:bg-rose-500/15 active:scale-[0.98] border border-rose-500/30 text-rose-400 font-semibold text-sm transition flex items-center justify-center gap-1.5">
+            <span>Не помню</span>
+            <span class="text-[11px] font-mono opacity-60 hidden sm:inline">[1]</span>
+          </button>
+          <button id="btn-rate-good" class="py-3.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 active:scale-[0.98] border border-emerald-500/40 text-emerald-300 font-semibold text-sm transition flex items-center justify-center gap-1.5">
+            <span>Знаю</span>
+            <span class="text-[11px] font-mono opacity-60 hidden sm:inline">[2]</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER SHORTCUT HINT (Desktop only) -->
+  <footer class="hidden sm:flex w-full max-w-xl mx-auto px-4 pb-3 pt-1 justify-between items-center text-[11px] text-gray-500 font-mono">
+    <span>[1-4] Ответ • [Пробел] Перевернуть • [S] Звук • [E] Пример</span>
+    <span id="deck-counter-footer">Всего слов: 31</span>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#1e222b] border border-[#2e3442] text-white text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Сохранено</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD NEW WORD                                     -->
+  <!-- ========================================================= -->
+  <div id="modal-add" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-[#161920] border-t sm:border border-[#262b36] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-card">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Добавить слово или мем</h3>
+        <button class="close-modal p-2 rounded-xl bg-[#1e222b] text-gray-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-add-word" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1">Английское слово / фраза *</label>
+          <input type="text" id="inp-word" required placeholder="например: cooked / figure out" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1">Перевод на русский *</label>
+          <input type="text" id="inp-trans" required placeholder="например: всё пропало / разобраться" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">Уровень / Раздел</label>
+            <select id="inp-cat" class="w-full px-3 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white">
+              <option value="lvl1">Lvl 1: Старт (простые)</option>
+              <option value="lvl2">Lvl 2: База</option>
+              <option value="lvl3">Lvl 3: Разговор</option>
+              <option value="meme">Мемы и сленг 🔥</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">Пометка / транскр.</label>
+            <input type="text" id="inp-note" placeholder="сленг / [kʊkt]" class="w-full px-3 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1">Пример фразы (EN, необязательно)</label>
+          <input type="text" id="inp-ex-en" placeholder="Bro is completely cooked." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1">Перевод примера (RU, необязательно)</label>
+          <input type="text" id="inp-ex-ru" placeholder="Бро конкретно попал." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-600" />
+        </div>
+
+        <button type="submit" class="w-full mt-2 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+          Сохранить в словарь
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: DICTIONARY, SEARCH & JSON BACKUP                 -->
+  <!-- ========================================================= -->
+  <div id="modal-dict" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-xl bg-[#161920] border-t sm:border border-[#262b36] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[88vh] animate-card">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">Мой словарь</h3>
+          <p id="dict-summary" class="text-xs text-gray-400">Всего: 31 • Выучено: 0</p>
+        </div>
+        <button class="close-modal p-2 rounded-xl bg-[#1e222b] text-gray-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Search & Filter Row -->
+      <div class="flex flex-wrap gap-2 mb-3">
+        <input type="text" id="dict-search" placeholder="Поиск слова или перевода..." class="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl bg-[#0d0f12] border border-[#262b36] focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-gray-500" />
+        <select id="dict-filter-cat" class="px-2.5 py-2 rounded-xl bg-[#0d0f12] border border-[#262b36] text-xs font-semibold text-gray-300 focus:outline-none">
+          <option value="all">Все уровни</option>
+          <option value="lvl1">Lvl 1: Старт</option>
+          <option value="lvl2">Lvl 2: База</option>
+          <option value="lvl3">Lvl 3: Разговор</option>
+          <option value="meme">Мемы 🔥</option>
+        </select>
+        <select id="dict-filter-status" class="px-2.5 py-2 rounded-xl bg-[#0d0f12] border border-[#262b36] text-xs font-semibold text-gray-300 focus:outline-none">
+          <option value="all">Все статусы</option>
+          <option value="new">Новые</option>
+          <option value="learning">Учу</option>
+          <option value="learned">Выучено</option>
+        </select>
+      </div>
+
+      <!-- Scrollable Word List -->
+      <div id="dict-list" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Backup / Sync & Reset Controls -->
+      <div class="mt-4 pt-3 border-t border-[#262b36] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-export-json" class="px-3 py-2 rounded-xl bg-[#1e222b] hover:bg-[#262b36] border border-[#262b36] text-xs font-semibold text-gray-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Экспорт JSON</span>
+          </button>
+
+          <label class="px-3 py-2 rounded-xl bg-[#1e222b] hover:bg-[#262b36] border border-[#262b36] text-xs font-semibold text-gray-200 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Импорт JSON</span>
+            <input type="file" id="inp-import-json" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <button id="btn-reset-progress" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-semibold text-rose-400 transition">
+          Сброс прогресса
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: SESSION COMPLETE CELEBRATION                     -->
+  <!-- ========================================================= -->
+  <div id="modal-session" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#161920] border border-[#262b36] rounded-3xl p-6 text-center shadow-2xl animate-card">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20 mb-4">
+        🔥
+      </div>
+      <h3 class="text-xl font-extrabold text-white">Мини-сессия закрыта!</h3>
+      <p class="text-sm text-gray-400 mt-1.5">Ты прошёл 10 карточек. Мозг прокачан без лишнего напряга.</p>
+      <div class="mt-5 flex flex-col gap-2">
+        <button id="btn-continue-session" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+          Ещё 10 карточек
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PROGRESSIVE STARTER DECK:
+     * lvl1 (Старт - 28 слов), lvl2 (База - 20 слов), lvl3 (Разговор - 14 фраз), meme (Мемы и сленг - 16 фраз)
+     */
+    const STARTER_WORDS = [
+      // --- LVL 1: СТАРТ (Самые базовые слова для выживания и старта с нуля) ---
+      { id: 'l1_1', word: 'yes', note: '[jes]', translation: 'да', example_en: 'Yes, I know.', example_ru: 'Да, я знаю.', category: 'lvl1', status: 'new' },
+      { id: 'l1_2', word: 'no', note: '[nəʊ]', translation: 'нет', example_en: 'No, thank you.', example_ru: 'Нет, спасибо.', category: 'lvl1', status: 'new' },
+      { id: 'l1_3', word: 'please', note: '[pliːz]', translation: 'пожалуйста (при просьбе)', example_en: 'Water, please.', example_ru: 'Воды, пожалуйста.', category: 'lvl1', status: 'new' },
+      { id: 'l1_4', word: 'thank you', note: '[ˈθæŋk juː]', translation: 'спасибо', example_en: 'Thank you for help.', example_ru: 'Спасибо за помощь.', category: 'lvl1', status: 'new' },
+      { id: 'l1_5', word: 'sorry', note: '[ˈsɒri]', translation: 'извини, прости', example_en: 'Sorry, I am late.', example_ru: 'Извини, я опоздал.', category: 'lvl1', status: 'new' },
+      { id: 'l1_6', word: 'water', note: '[ˈwɔːtə]', translation: 'вода', example_en: 'I want water.', example_ru: 'Я хочу воды.', category: 'lvl1', status: 'new' },
+      { id: 'l1_7', word: 'food', note: '[fuːd]', translation: 'еда', example_en: 'Good food.', example_ru: 'Вкусная еда.', category: 'lvl1', status: 'new' },
+      { id: 'l1_8', word: 'good', note: '[ɡʊd]', translation: 'хороший, хорошо', example_en: 'It is very good.', example_ru: 'Это очень хорошо.', category: 'lvl1', status: 'new' },
+      { id: 'l1_9', word: 'bad', note: '[bæd]', translation: 'плохой, плохо', example_en: 'Not bad!', example_ru: 'Неплохо!', category: 'lvl1', status: 'new' },
+      { id: 'l1_10', word: 'big', note: '[bɪɡ]', translation: 'большой', example_en: 'A big city.', example_ru: 'Большой город.', category: 'lvl1', status: 'new' },
+      { id: 'l1_11', word: 'small', note: '[smɔːl]', translation: 'маленький', example_en: 'A small problem.', example_ru: 'Маленькая проблема.', category: 'lvl1', status: 'new' },
+      { id: 'l1_12', word: 'today', note: '[təˈdeɪ]', translation: 'сегодня', example_en: 'I am free today.', example_ru: 'Я свободен сегодня.', category: 'lvl1', status: 'new' },
+      { id: 'l1_13', word: 'tomorrow', note: '[təˈmɒrəʊ]', translation: 'завтра', example_en: 'See you tomorrow.', example_ru: 'Увидимся завтра.', category: 'lvl1', status: 'new' },
+      { id: 'l1_14', word: 'now', note: '[naʊ]', translation: 'сейчас', example_en: 'Do it now.', example_ru: 'Сделай это сейчас.', category: 'lvl1', status: 'new' },
+      { id: 'l1_15', word: 'later', note: '[ˈleɪtə]', translation: 'позже, потом', example_en: 'Talk to you later.', example_ru: 'Поговорим позже.', category: 'lvl1', status: 'new' },
+      { id: 'l1_16', word: 'help', note: '[help]', translation: 'помощь, помогать', example_en: 'I need help.', example_ru: 'Мне нужна помощь.', category: 'lvl1', status: 'new' },
+      { id: 'l1_17', word: 'understand', note: '[ˌʌndəˈstænd]', translation: 'понимать', example_en: 'I understand you.', example_ru: 'Я тебя понимаю.', category: 'lvl1', status: 'new' },
+      { id: 'l1_18', word: 'know', note: '[nəʊ]', translation: 'знать', example_en: 'I don’t know.', example_ru: 'Я не знаю.', category: 'lvl1', status: 'new' },
+      { id: 'l1_19', word: 'want', note: '[wɒnt]', translation: 'хотеть', example_en: 'I want to sleep.', example_ru: 'Я хочу спать.', category: 'lvl1', status: 'new' },
+      { id: 'l1_20', word: 'need', note: '[niːd]', translation: 'нуждаться, нужно', example_en: 'I need more time.', example_ru: 'Мне нужно больше времени.', category: 'lvl1', status: 'new' },
+      { id: 'l1_21', word: 'go', note: '[ɡəʊ]', translation: 'идти, ехать', example_en: 'Let’s go home.', example_ru: 'Пойдём домой.', category: 'lvl1', status: 'new' },
+      { id: 'l1_22', word: 'come', note: '[kʌm]', translation: 'приходить, приезжать', example_en: 'Come here.', example_ru: 'Иди сюда.', category: 'lvl1', status: 'new' },
+      { id: 'l1_23', word: 'look', note: '[lʊk]', translation: 'смотреть, выглядеть', example_en: 'Look at this!', example_ru: 'Посмотри на это!', category: 'lvl1', status: 'new' },
+      { id: 'l1_24', word: 'time', note: '[taɪm]', translation: 'время', example_en: 'No time.', example_ru: 'Нет времени.', category: 'lvl1', status: 'new' },
+      { id: 'l1_25', word: 'friend', note: '[frend]', translation: 'друг', example_en: 'My best friend.', example_ru: 'Мой лучший друг.', category: 'lvl1', status: 'new' },
+      { id: 'l1_26', word: 'money', note: '[ˈmʌni]', translation: 'деньги', example_en: 'Save money.', example_ru: 'Копить деньги.', category: 'lvl1', status: 'new' },
+      { id: 'l1_27', word: 'home', note: '[həʊm]', translation: 'дом, домой', example_en: 'I am at home.', example_ru: 'Я дома.', category: 'lvl1', status: 'new' },
+      { id: 'l1_28', word: 'work', note: '[wɜːk]', translation: 'работа, работать', example_en: 'Go to work.', example_ru: 'Идти на работу.', category: 'lvl1', status: 'new' },
+
+      // --- LVL 2: БАЗА (Повседневные глаголы и слова-связки) ---
+      { id: 'l2_1', word: 'actually', note: '[ˈæktʃuəli]', translation: 'на самом деле, вообще-то', example_en: 'I actually liked the movie.', example_ru: 'Мне на самом деле понравился фильм.', category: 'lvl2', status: 'new' },
+      { id: 'l2_2', word: 'though', note: '[ðəʊ]', translation: 'хотя, однако (в конце фразы)', example_en: 'The game is hard. Fun though!', example_ru: 'Игра сложная. Но весёлая!', category: 'lvl2', status: 'new' },
+      { id: 'l2_3', word: 'anyway', note: '[ˈeniweɪ]', translation: 'в любом случае, короче говоря', example_en: 'Anyway, let’s get back to work.', example_ru: 'Короче, давай вернёмся к работе.', category: 'lvl2', status: 'new' },
+      { id: 'l2_4', word: 'maybe', note: '[ˈmeɪbi]', translation: 'может быть, возможно', example_en: 'Maybe tomorrow.', example_ru: 'Может быть, завтра.', category: 'lvl2', status: 'new' },
+      { id: 'l2_5', word: 'probably', note: '[ˈprɒbəbli]', translation: 'вероятно, скорее всего', example_en: 'I will probably stay home.', example_ru: 'Я, скорее всего, останусь дома.', category: 'lvl2', status: 'new' },
+      { id: 'l2_6', word: 'already', note: '[ɔːlˈredi]', translation: 'уже', example_en: 'I already did it.', example_ru: 'Я уже это сделал.', category: 'lvl2', status: 'new' },
+      { id: 'l2_7', word: 'still', note: '[stɪl]', translation: 'всё ещё, до сих пор', example_en: 'Are you still sleeping?', example_ru: 'Ты всё ещё спишь?', category: 'lvl2', status: 'new' },
+      { id: 'l2_8', word: 'almost', note: '[ˈɔːlməʊst]', translation: 'почти', example_en: 'I am almost ready.', example_ru: 'Я почти готов.', category: 'lvl2', status: 'new' },
+      { id: 'l2_9', word: 'enough', note: '[ɪˈnʌf]', translation: 'достаточно, хватит', example_en: 'That’s enough for today.', example_ru: 'На сегодня достаточно.', category: 'lvl2', status: 'new' },
+      { id: 'l2_10', word: 'different', note: '[ˈdɪfrənt]', translation: 'другой, разный', example_en: 'This is completely different.', example_ru: 'Это совсем другое.', category: 'lvl2', status: 'new' },
+      { id: 'l2_11', word: 'important', note: '[ɪmˈpɔːtnt]', translation: 'важный', example_en: 'It is very important.', example_ru: 'Это очень важно.', category: 'lvl2', status: 'new' },
+      { id: 'l2_12', word: 'remember', note: '[rɪˈmembə]', translation: 'помнить, запоминать', example_en: 'I don’t remember his name.', example_ru: 'Я не помню его имя.', category: 'lvl2', status: 'new' },
+      { id: 'l2_13', word: 'forget', note: '[fəˈɡet]', translation: 'забывать', example_en: 'Don’t forget your keys.', example_ru: 'Не забудь свои ключи.', category: 'lvl2', status: 'new' },
+      { id: 'l2_14', word: 'try', note: '[traɪ]', translation: 'пытаться, пробовать', example_en: 'Just try again.', example_ru: 'Просто попробуй снова.', category: 'lvl2', status: 'new' },
+      { id: 'l2_15', word: 'find', note: '[faɪnd]', translation: 'находить', example_en: 'I can’t find my phone.', example_ru: 'Я не могу найти свой телефон.', category: 'lvl2', status: 'new' },
+      { id: 'l2_16', word: 'explain', note: '[ɪkˈspleɪn]', translation: 'объяснять', example_en: 'Can you explain this?', example_ru: 'Можешь это объяснить?', category: 'lvl2', status: 'new' },
+      { id: 'l2_17', word: 'wait', note: '[weɪt]', translation: 'ждать', example_en: 'Wait a second.', example_ru: 'Подожди секунду.', category: 'lvl2', status: 'new' },
+      { id: 'l2_18', word: 'happen', note: '[ˈhæpən]', translation: 'происходить, случаться', example_en: 'What happened?', example_ru: 'Что случилось?', category: 'lvl2', status: 'new' },
+      { id: 'l2_19', word: 'change', note: '[tʃeɪndʒ]', translation: 'менять, меняться', example_en: 'People never change.', example_ru: 'Люди никогда не меняются.', category: 'lvl2', status: 'new' },
+      { id: 'l2_20', word: 'seem', note: '[siːm]', translation: 'казаться', example_en: 'It seems easy.', example_ru: 'Это кажется лёгким.', category: 'lvl2', status: 'new' },
+
+      // --- LVL 3: РАЗГОВОР (Фразовые глаголы и живые выражения) ---
+      { id: 'l3_1', word: 'figure out', note: 'фразовый глагол', translation: 'разобраться, понять, выяснить', example_en: 'We need to figure out how this works.', example_ru: 'Нам нужно разобраться, как это работает.', category: 'lvl3', status: 'new' },
+      { id: 'l3_2', word: 'make sense', note: 'устойчивая фраза', translation: 'иметь смысл, звучать логично', example_en: 'Yeah, that makes total sense.', example_ru: 'Да, в этом есть полный смысл.', category: 'lvl3', status: 'new' },
+      { id: 'l3_3', word: 'never mind', note: 'разговорное', translation: 'не важно, забей', example_en: 'Oh, I found it. Never mind!', example_ru: 'О, я нашёл. Забей!', category: 'lvl3', status: 'new' },
+      { id: 'l3_4', word: 'by the way', note: 'вводная фраза (BTW)', translation: 'кстати, между прочим', example_en: 'By the way, where are you?', example_ru: 'Кстати, ты где?', category: 'lvl3', status: 'new' },
+      { id: 'l3_5', word: 'kind of', note: 'разговорное (kinda)', translation: 'типа того, вроде как', example_en: 'I’m kind of tired today.', example_ru: 'Я сегодня вроде как устал.', category: 'lvl3', status: 'new' },
+      { id: 'l3_6', word: 'up to you', note: 'реакция в диалоге', translation: 'решать тебе, как хочешь', example_en: 'Pizza or sushi? Up to you.', example_ru: 'Пицца или суши? Решать тебе.', category: 'lvl3', status: 'new' },
+      { id: 'l3_7', word: 'deal with', note: 'фразовый глагол', translation: 'иметь дело с, справляться с', example_en: 'I can’t deal with this right now.', example_ru: 'Я не могу сейчас с этим разбираться.', category: 'lvl3', status: 'new' },
+      { id: 'l3_8', word: 'end up', note: 'фразовый глагол', translation: 'в итоге оказаться / закончить тем, что', example_en: 'We ended up staying at home.', example_ru: 'В итоге мы остались дома.', category: 'lvl3', status: 'new' },
+      { id: 'l3_9', word: 'run out of', note: 'фразовый глагол', translation: 'закончиться (о запасах, времени)', example_en: 'My phone ran out of battery.', example_ru: 'На моём телефоне села батарея.', category: 'lvl3', status: 'new' },
+      { id: 'l3_10', word: 'get used to', note: 'устойчивая фраза', translation: 'привыкнуть к чему-либо', example_en: 'You will get used to it soon.', example_ru: 'Ты скоро к этому привыкнешь.', category: 'lvl3', status: 'new' },
+      { id: 'l3_11', word: 'hang out', note: 'фразовый глагол', translation: 'тусоваться, проводить время вместе', example_en: 'Let’s hang out this weekend.', example_ru: 'Давай потусим на этих выходных.', category: 'lvl3', status: 'new' },
+      { id: 'l3_12', word: 'look forward to', note: 'устойчивая фраза', translation: 'ждать с нетерпением', example_en: 'I look forward to seeing you.', example_ru: 'С нетерпением жду встречи с тобой.', category: 'lvl3', status: 'new' },
+      { id: 'l3_13', word: 'fair enough', note: 'реакция в диалоге', translation: 'справедливо, логично, окей', example_en: 'You want to sleep early? Fair enough.', example_ru: 'Хочешь лечь пораньше? Справедливо.', category: 'lvl3', status: 'new' },
+      { id: 'l3_14', word: 'worth it', note: 'разговорное', translation: 'стоит того', example_en: 'It was expensive, but totally worth it.', example_ru: 'Было дорого, но оно того стоило.', category: 'lvl3', status: 'new' },
+
+      // --- МЕМЫ И СЛЕНГ (16 слов/фраз) ---
+      { id: 'm1', word: 'no cap', note: 'TikTok / сленг', translation: 'без вранья, реально, зуб даю', example_en: 'That’s the best burger I ever had, no cap.', example_ru: 'Это лучший бургер в моей жизни, без вранья.', category: 'meme', status: 'new' },
+      { id: 'm2', word: 'lowkey', note: 'сленг', translation: 'слегка, втайне, по-тихому', example_en: 'I lowkey want to skip the gym today.', example_ru: 'Я втайне хочу сегодня прогулять зал.', category: 'meme', status: 'new' },
+      { id: 'm3', word: 'bet', note: 'сленг-согласие', translation: 'по рукам, договорились, сто проц', example_en: '— See you at 8? — Bet.', example_ru: '— Увидимся в 8? — По рукам.', category: 'meme', status: 'new' },
+      { id: 'm4', word: 'cooked', note: 'мем / Gen Z', translation: 'конец, попал, всё пропало', example_en: 'I didn’t study at all, I’m cooked.', example_ru: 'Я вообще не готовился, мне хана.', category: 'meme', status: 'new' },
+      { id: 'm5', word: 'vibe', note: '[vaɪb]', translation: 'атмосфера, настроение, вайб', example_en: 'This place has a really chill vibe.', example_ru: 'У этого места очень расслабленный вайб.', category: 'meme', status: 'new' },
+      { id: 'm6', word: 'fr (for real)', note: 'сокращение в чатах', translation: 'реально, серьёзно, жиза', example_en: 'Monday mornings are the worst, fr.', example_ru: 'Утро понедельника — худшее время, реально.', category: 'meme', status: 'new' },
+      { id: 'm7', word: 'sus', note: 'от suspicious', translation: 'подозрительный, мутный', example_en: 'Why is he acting so sus today?', example_ru: 'Почему он ведёт себя так подозрительно сегодня?', category: 'meme', status: 'new' },
+      { id: 'm8', word: 'rizz', note: 'от charisma', translation: 'харизма, умение очаровать', example_en: 'He has unspoken rizz.', example_ru: 'У него невероятная харизма.', category: 'meme', status: 'new' },
+      { id: 'm9', word: 'touch grass', note: 'интернет-мем', translation: 'выйди на улицу, проветрись от интернета', example_en: 'You’ve been gaming for 12 hours, go touch grass.', example_ru: 'Ты играешь 12 часов подряд, выйди потрогай траву.', category: 'meme', status: 'new' },
+      { id: 'm10', word: 'valid', note: 'интернет-одобрение', translation: 'годный, по факту, принимается', example_en: 'Honestly, that’s a valid point.', example_ru: 'Честно говоря, это аргумент по факту.', category: 'meme', status: 'new' },
+      { id: 'm11', word: 'cringe', note: '[krɪndʒ]', translation: 'испанский стыд, кринж', example_en: 'That old video of me is pure cringe.', example_ru: 'То моё старое видео — чистый кринж.', category: 'meme', status: 'new' },
+      { id: 'm12', word: 'NPC', note: 'игровой сленг / мем', translation: 'бот, человек без своего мнения', example_en: 'He talks like an NPC.', example_ru: 'Он разговаривает как бот из игры.', category: 'meme', status: 'new' },
+      { id: 'm13', word: 'GOAT', note: 'Greatest Of All Time', translation: 'легенда, величайший за всё время', example_en: 'Messi is the GOAT.', example_ru: 'Месси — величайший.', category: 'meme', status: 'new' },
+      { id: 'm14', word: 'salty', note: 'игровой/интернет сленг', translation: 'обиженный, токсичный от проигрыша', example_en: 'Don’t be so salty, it’s just a game.', example_ru: 'Не будь таким токсиком, это просто игра.', category: 'meme', status: 'new' },
+      { id: 'm15', word: 'ghosting', note: 'сленг общения', translation: 'игнорить, резко пропасть из переписки', example_en: 'We talked for a week and then she started ghosting me.', example_ru: 'Мы общались неделю, а потом она начала меня игнорить.', category: 'meme', status: 'new' },
+      { id: 'm16', word: 'flex', note: 'сленг', translation: 'понтоваться, хвастаться', example_en: 'Weird flex, but okay.', example_ru: 'Странный понт, но ладно.', category: 'meme', status: 'new' }
+    ];
+
+    // LocalStorage Keys
+    const STORAGE_KEY_WORDS = 'eng_vibe_words_v1';
+    const STORAGE_KEY_META = 'eng_vibe_meta_v1';
+
+    // Category Metadata Config
+    const CATEGORY_META = {
+      lvl1: { label: 'LVL 1 • СТАРТ', badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25', pillActive: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30', shortIcon: '🌱' },
+      lvl2: { label: 'LVL 2 • БАЗА', badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25', pillActive: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30', shortIcon: '📘' },
+      lvl3: { label: 'LVL 3 • РАЗГОВОР', badgeClass: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/25', pillActive: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30', shortIcon: '💬' },
+      meme: { label: 'МЕМЫ И СЛЕНГ 🔥', badgeClass: 'bg-pink-500/15 text-pink-400 border-pink-500/25', pillActive: 'bg-pink-500/20 text-pink-300 border border-pink-500/30', shortIcon: '🔥' },
+      all:  { label: 'ВСЁ ПОДРЯД', badgeClass: 'bg-gray-500/15 text-gray-300 border-gray-500/25', pillActive: 'bg-[#262b36] text-white border border-transparent', shortIcon: '🎲' }
+    };
+
+    // Application State
+    let state = {
+      words: [],
+      category: 'lvl1',    // Start on Lvl 1 by default for beginners
+      mode: 'quiz',        // 'quiz' | 'flip'
+      autoSpeak: false,
+      currentCard: null,
+      quizAnswered: false,
+      flipRevealed: false,
+      showExample: false,
+      sessionCount: 0,
+      streak: 1,
+      lastStudyDate: null,
+      resetConfirmPending: false
+    };
+
+    // DOM Elements Cache
+    const els = {
+      statLearned: document.getElementById('stat-learned'),
+      statLearning: document.getElementById('stat-learning'),
+      statStreak: document.getElementById('stat-streak'),
+      sessionBar: document.getElementById('session-bar'),
+      sessionLabel: document.getElementById('session-label'),
+      cardContainer: document.getElementById('card-container'),
+      cardBadge: document.getElementById('card-badge'),
+      cardStatusDot: document.getElementById('card-status-dot'),
+      cardWord: document.getElementById('card-word'),
+      cardNote: document.getElementById('card-note'),
+      cardTranslationBox: document.getElementById('card-translation-box'),
+      cardTranslation: document.getElementById('card-translation'),
+      cardExampleBox: document.getElementById('card-example-box'),
+      cardExampleEn: document.getElementById('card-example-en'),
+      cardExampleRu: document.getElementById('card-example-ru'),
+      flipTapHint: document.getElementById('flip-tap-hint'),
+      quizOptions: document.getElementById('quiz-options'),
+      flipControls: document.getElementById('flip-controls'),
+      btnFlipReveal: document.getElementById('btn-flip-reveal'),
+      flipRateBtns: document.getElementById('flip-rate-btns'),
+      deckCounterFooter: document.getElementById('deck-counter-footer'),
+      toast: document.getElementById('toast'),
+      toastIcon: document.getElementById('toast-icon'),
+      toastMsg: document.getElementById('toast-msg'),
+    };
+
+    // =========================================================
+    // INITIALIZATION & STORAGE
+    // =========================================================
+    function initApp() {
+      loadData();
+      updateStreak();
+      updateStatsUI();
+      bindEvents();
+      pickNextCard();
+    }
+
+    function loadData() {
+      try {
+        const savedWords = localStorage.getItem(STORAGE_KEY_WORDS);
+        if (savedWords) {
+          const parsed = JSON.parse(savedWords);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Migrate legacy 'base' category to 'lvl2' or 'lvl3' and merge new starter words without losing user progress
+            const starterMap = new Map(STARTER_WORDS.map(w => [w.word.toLowerCase(), w]));
+            const migrated = parsed.map(item => {
+              const match = starterMap.get(item.word.toLowerCase());
+              if (match && item.category === 'base') {
+                return { ...item, category: match.category };
+              }
+              if (item.category === 'base') {
+                return { ...item, category: 'lvl2' };
+              }
+              return item;
+            });
+
+            const existingSet = new Set(migrated.map(w => w.word.toLowerCase()));
+            const newWordsToAdd = STARTER_WORDS.filter(sw => !existingSet.has(sw.word.toLowerCase()));
+
+            state.words = [...migrated, ...newWordsToAdd];
+            saveWords();
+          } else {
+            state.words = JSON.parse(JSON.stringify(STARTER_WORDS));
+            saveWords();
+          }
+        } else {
+          state.words = JSON.parse(JSON.stringify(STARTER_WORDS));
+          saveWords();
+        }
+
+        const savedMeta = localStorage.getItem(STORAGE_KEY_META);
+        if (savedMeta) {
+          const meta = JSON.parse(savedMeta);
+          state.streak = meta.streak || 1;
+          state.lastStudyDate = meta.lastStudyDate || null;
+          state.category = meta.category === 'base' ? 'lvl2' : (meta.category || 'lvl1');
+          state.mode = meta.mode || 'quiz';
+          state.autoSpeak = Boolean(meta.autoSpeak);
+        }
+      } catch (e) {
+        state.words = JSON.parse(JSON.stringify(STARTER_WORDS));
+      }
+      syncFilterButtonsUI();
+    }
+
+    function saveWords() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WORDS, JSON.stringify(state.words));
+      } catch (e) {
+        showToast('⚠️', 'Ошибка сохранения в память браузера');
+      }
+      updateStatsUI();
+    }
+
+    function saveMeta() {
+      try {
+        localStorage.setItem(STORAGE_KEY_META, JSON.stringify({
+          streak: state.streak,
+          lastStudyDate: state.lastStudyDate,
+          category: state.category,
+          mode: state.mode,
+          autoSpeak: state.autoSpeak
+        }));
+      } catch (e) {}
+    }
+
+    function updateStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (!state.lastStudyDate) {
+        state.lastStudyDate = today;
+        state.streak = 1;
+      } else if (state.lastStudyDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (state.lastStudyDate === yesterday) {
+          state.streak += 1;
+        } else {
+          state.streak = 1;
+        }
+        state.lastStudyDate = today;
+      }
+      saveMeta();
+    }
+
+    function updateStatsUI() {
+      const learned = state.words.filter(w => w.status === 'learned').length;
+      const learning = state.words.filter(w => w.status === 'learning').length;
+      els.statLearned.textContent = learned;
+      els.statLearning.textContent = learning;
+      els.statStreak.textContent = state.streak;
+      els.deckCounterFooter.textContent = `Всего слов: ${state.words.length}`;
+
+      const pct = Math.min(100, (state.sessionCount % 10) * 10);
+      els.sessionBar.style.width = `${pct}%`;
+      els.sessionLabel.textContent = `${state.sessionCount % 10}/10`;
+    }
+
+    // =========================================================
+    // TEXT-TO-SPEECH (TTS)
+    // =========================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('🔇', 'Озвучка не поддерживается браузером');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+
+      // Try to pick a natural English voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural')))
+                     || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // =========================================================
+    // CARD SELECTION & RENDERING
+    // =========================================================
+    function getFilteredPool() {
+      if (state.category === 'all') return state.words;
+      return state.words.filter(w => w.category === state.category);
+    }
+
+    function pickNextCard() {
+      const pool = getFilteredPool();
+      if (pool.length === 0) {
+        els.cardWord.textContent = 'Пусто';
+        els.cardNote.textContent = 'Добавь слова в эту категорию';
+        els.quizOptions.innerHTML = '';
+        return;
+      }
+
+      // Weighted priority: 'learning' (weight 5), 'new' (weight 4), 'learned' (weight 1)
+      // Also avoid repeating the exact same card twice in a row if pool > 1
+      let candidates = pool.length > 1 && state.currentCard
+        ? pool.filter(w => w.id !== state.currentCard.id)
+        : pool;
+
+      const weighted = [];
+      candidates.forEach(item => {
+        const weight = item.status === 'learning' ? 5 : item.status === 'new' ? 4 : 1;
+        for (let i = 0; i < weight; i++) weighted.push(item);
+      });
+
+      const chosen = weighted[Math.floor(Math.random() * weighted.length)];
+      state.currentCard = chosen;
+      state.quizAnswered = false;
+      state.flipRevealed = false;
+      state.showExample = false;
+
+      renderCurrentCard();
+      if (state.autoSpeak) {
+        speakText(chosen.word);
+      }
+    }
+
+    function renderCurrentCard() {
+      const card = state.currentCard;
+      if (!card) return;
+
+      // Re-trigger subtle pop-in animation
+      els.cardContainer.classList.remove('animate-card', 'animate-shake');
+      void els.cardContainer.offsetWidth;
+      els.cardContainer.classList.add('animate-card');
+
+      // Badge styling based on level
+      const meta = CATEGORY_META[card.category] || CATEGORY_META.lvl2;
+      els.cardBadge.textContent = meta.label;
+      els.cardBadge.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider border ${meta.badgeClass}`;
+
+      // Status dot color
+      if (card.status === 'learned') {
+        els.cardStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        els.cardStatusDot.title = 'Выучено';
+      } else if (card.status === 'learning') {
+        els.cardStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        els.cardStatusDot.title = 'В процессе';
+      } else {
+        els.cardStatusDot.className = 'w-2 h-2 rounded-full bg-gray-500';
+        els.cardStatusDot.title = 'Новое слово';
+      }
+
+      // Word & Note
+      els.cardWord.textContent = card.word;
+      els.cardNote.textContent = card.note || '';
+      els.cardNote.classList.toggle('hidden', !card.note);
+
+      // Translation box (hidden initially)
+      els.cardTranslation.textContent = card.translation;
+      els.cardTranslationBox.classList.add('hidden');
+
+      // Example box
+      if (card.example_en) {
+        els.cardExampleEn.textContent = `"${card.example_en}"`;
+        els.cardExampleRu.textContent = card.example_ru ? `«${card.example_ru}»` : '';
+      } else {
+        els.cardExampleEn.textContent = 'Пример пока не добавлен';
+        els.cardExampleRu.textContent = '';
+      }
+      els.cardExampleBox.classList.toggle('hidden', !state.showExample);
+
+      // Mode-specific controls
+      if (state.mode === 'quiz') {
+        els.quizOptions.classList.remove('hidden');
+        els.flipControls.classList.add('hidden');
+        els.flipTapHint.classList.add('hidden');
+        renderQuizOptions(card);
+      } else {
+        els.quizOptions.classList.add('hidden');
+        els.flipControls.classList.remove('hidden');
+        els.flipTapHint.classList.remove('hidden');
+        els.btnFlipReveal.classList.remove('hidden');
+        els.flipRateBtns.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // QUIZ MODE LOGIC
+    // =========================================================
+    function renderQuizOptions(correctCard) {
+      // Pick 3 distractors from the entire deck (prefer same category if enough cards)
+      let sameCat = state.words.filter(w => w.id !== correctCard.id && w.category === correctCard.category);
+      let others = state.words.filter(w => w.id !== correctCard.id && w.category !== correctCard.category);
+
+      shuffleArray(sameCat);
+      shuffleArray(others);
+
+      const distractors = [...sameCat, ...others].slice(0, 3);
+      const options = shuffleArray([correctCard, ...distractors]);
+
+      els.quizOptions.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-2xl bg-[#161920] hover:bg-[#1e222b] active:scale-[0.99] border border-[#262b36] text-sm font-semibold text-gray-100 transition flex items-center justify-between gap-2';
+        btn.dataset.id = opt.id;
+        btn.innerHTML = `
+          <span class="leading-snug">${escapeHtml(opt.translation)}</span>
+          <span class="shrink-0 w-5 h-5 rounded-md bg-[#0d0f12] border border-[#262b36] text-[11px] font-mono text-gray-500 hidden sm:flex items-center justify-center">${idx + 1}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizChoice(btn, opt.id === correctCard.id));
+        els.quizOptions.appendChild(btn);
+      });
+    }
+
+    function handleQuizChoice(clickedBtn, isCorrect) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const allBtns = els.quizOptions.querySelectorAll('.quiz-opt-btn');
+
+      if (isCorrect) {
+        clickedBtn.classList.remove('bg-[#161920]', 'border-[#262b36]', 'hover:bg-[#1e222b]');
+        clickedBtn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-300');
+
+        // Progress word status
+        if (state.currentCard.status === 'new') {
+          state.currentCard.status = 'learning';
+        } else if (state.currentCard.status === 'learning') {
+          state.currentCard.status = 'learned';
+        }
+        saveWords();
+        advanceSessionCounter();
+
+        setTimeout(() => {
+          pickNextCard();
+        }, 550);
+      } else {
+        // Wrong answer feedback
+        clickedBtn.classList.remove('bg-[#161920]', 'border-[#262b36]');
+        clickedBtn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-300');
+        els.cardContainer.classList.add('animate-shake');
+
+        // Highlight correct button
+        allBtns.forEach(b => {
+          if (b.dataset.id === state.currentCard.id) {
+            b.classList.remove('bg-[#161920]', 'border-[#262b36]');
+            b.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-300');
+          }
+        });
+
+        // Show example automatically on mistake so user learns context
+        if (state.currentCard.example_en) {
+          els.cardExampleBox.classList.remove('hidden');
+        }
+
+        state.currentCard.status = 'learning';
+        saveWords();
+
+        setTimeout(() => {
+          pickNextCard();
+        }, 1350);
+      }
+    }
+
+    // =========================================================
+    // FLIP CARD MODE LOGIC
+    // =========================================================
+    function revealFlipCard() {
+      if (state.mode !== 'flip' || state.flipRevealed) return;
+      state.flipRevealed = true;
+      els.cardTranslationBox.classList.remove('hidden');
+      if (state.currentCard.example_en) {
+        els.cardExampleBox.classList.remove('hidden');
+      }
+      els.btnFlipReveal.classList.add('hidden');
+      els.flipRateBtns.classList.remove('hidden');
+      els.flipTapHint.classList.add('hidden');
+    }
+
+    function rateFlipCard(knewIt) {
+      if (!state.flipRevealed) return;
+      if (knewIt) {
+        state.currentCard.status = state.currentCard.status === 'new' ? 'learning' : 'learned';
+        advanceSessionCounter();
+      } else {
+        state.currentCard.status = 'learning';
+      }
+      saveWords();
+      pickNextCard();
+    }
+
+    function advanceSessionCounter() {
+      state.sessionCount += 1;
+      updateStatsUI();
+      if (state.sessionCount > 0 && state.sessionCount % 10 === 0) {
+        els.sessionBar.style.width = '100%';
+        els.sessionLabel.textContent = '10/10';
+        setTimeout(() => {
+          document.getElementById('modal-session').classList.remove('hidden');
+        }, 350);
+      }
+    }
+
+    // =========================================================
+    // DICTIONARY MODAL & JSON BACKUP
+    // =========================================================
+    function renderDictionaryList() {
+      const search = document.getElementById('dict-search').value.trim().toLowerCase();
+      const catFilter = document.getElementById('dict-filter-cat').value;
+      const statusFilter = document.getElementById('dict-filter-status').value;
+      const listEl = document.getElementById('dict-list');
+
+      const filtered = state.words.filter(w => {
+        const matchesSearch = w.word.toLowerCase().includes(search) || w.translation.toLowerCase().includes(search);
+        const matchesCat = catFilter === 'all' || w.category === catFilter;
+        const matchesStatus = statusFilter === 'all' || w.status === statusFilter;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      const learnedCount = state.words.filter(w => w.status === 'learned').length;
+      document.getElementById('dict-summary').textContent = `Всего: ${state.words.length} • Выучено: ${learnedCount}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-gray-500">Ничего не найдено</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      filtered.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-[#0d0f12] border border-[#262b36] flex items-center justify-between gap-3';
+
+        const statusBadge = item.status === 'learned'
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Выучено</span>'
+          : item.status === 'learning'
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400">Учу</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gray-700/40 text-gray-400">Новое</span>';
+
+        const catMeta = CATEGORY_META[item.category] || CATEGORY_META.lvl2;
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs" title="${catMeta.label}">${catMeta.shortIcon}</span>
+              <span class="font-bold text-sm text-white truncate">${escapeHtml(item.word)}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-xs text-gray-400 truncate mt-0.5">${escapeHtml(item.translation)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button class="dict-speak-btn p-2 rounded-xl bg-[#161920] hover:bg-[#1e222b] text-indigo-400 transition" title="Озвучить">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+            <button class="dict-del-btn p-2 rounded-xl bg-[#161920] hover:bg-rose-500/20 text-gray-500 hover:text-rose-400 transition" title="Удалить слово">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+
+        row.querySelector('.dict-speak-btn').addEventListener('click', () => speakText(item.word));
+        row.querySelector('.dict-del-btn').addEventListener('click', () => {
+          if (state.words.length <= 4) {
+            showToast('⚠️', 'Нужно оставить минимум 4 слова');
+            return;
+          }
+          state.words = state.words.filter(w => w.id !== item.id);
+          saveWords();
+          renderDictionaryList();
+          if (state.currentCard && state.currentCard.id === item.id) {
+            pickNextCard();
+          }
+          showToast('🗑️', 'Слово удалено');
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify(state.words, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `eng-vibe-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📦', 'Бэкап словаря скачан');
+    }
+
+    function importJSON(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported) || !imported[0]?.word || !imported[0]?.translation) {
+            throw new Error('Invalid format');
+          }
+          state.words = imported;
+          saveWords();
+          renderDictionaryList();
+          pickNextCard();
+          showToast('✅', `Загружено слов: ${imported.length}`);
+        } catch (err) {
+          showToast('❌', 'Неверный формат JSON файла');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================
+    function syncFilterButtonsUI() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const cat = btn.dataset.cat;
+        const active = cat === state.category;
+        const activeStyle = CATEGORY_META[cat]?.pillActive || 'bg-[#262b36] text-white';
+        btn.className = active
+          ? `cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition ${activeStyle}`
+          : 'cat-btn shrink-0 px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200 border border-transparent';
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? 'mode-btn px-2.5 py-1.5 rounded-lg transition bg-indigo-600 text-white flex items-center gap-1'
+          : 'mode-btn px-2.5 py-1.5 rounded-lg transition text-gray-400 hover:text-gray-200 flex items-center gap-1';
+      });
+
+      const autoBtn = document.getElementById('btn-autospeak');
+      const autoDot = document.getElementById('autospeak-dot');
+      if (state.autoSpeak) {
+        autoBtn.classList.remove('text-gray-400', 'border-[#262b36]');
+        autoBtn.classList.add('text-indigo-300', 'border-indigo-500/40', 'bg-indigo-500/10');
+        autoDot.classList.remove('bg-gray-600');
+        autoDot.classList.add('bg-indigo-400');
+      } else {
+        autoBtn.classList.add('text-gray-400', 'border-[#262b36]');
+        autoBtn.classList.remove('text-indigo-300', 'border-indigo-500/40', 'bg-indigo-500/10');
+        autoDot.classList.add('bg-gray-600');
+        autoDot.classList.remove('bg-indigo-400');
+      }
+    }
+
+    function bindEvents() {
+      // Category switches
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          saveMeta();
+          syncFilterButtonsUI();
+          pickNextCard();
+        });
+      });
+
+      // Auto-speak toggle
+      document.getElementById('btn-autospeak').addEventListener('click', () => {
+        state.autoSpeak = !state.autoSpeak;
+        saveMeta();
+        syncFilterButtonsUI();
+        showToast(state.autoSpeak ? '🔊' : '🔇', state.autoSpeak ? 'Авто-озвучка включена' : 'Авто-озвучка выключена');
+      });
+
+      // Mode switches
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          saveMeta();
+          syncFilterButtonsUI();
+          renderCurrentCard();
+        });
+      });
+
+      // Audio buttons
+      document.getElementById('btn-speak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.currentCard) speakText(state.currentCard.word);
+      });
+
+      document.getElementById('btn-speak-example').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.currentCard?.example_en) speakText(state.currentCard.example_en);
+      });
+
+      // Example hint toggle
+      document.getElementById('btn-toggle-hint').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.showExample = !state.showExample;
+        els.cardExampleBox.classList.toggle('hidden', !state.showExample);
+      });
+
+      // Flip card tap
+      document.getElementById('card-body-click').addEventListener('click', () => {
+        if (state.mode === 'flip') {
+          revealFlipCard();
+        } else if (state.currentCard) {
+          speakText(state.currentCard.word);
+        }
+      });
+
+      els.btnFlipReveal.addEventListener('click', revealFlipCard);
+      document.getElementById('btn-rate-hard').addEventListener('click', () => rateFlipCard(false));
+      document.getElementById('btn-rate-good').addEventListener('click', () => rateFlipCard(true));
+
+      // Modals Open/Close
+      document.getElementById('btn-open-add').addEventListener('click', () => {
+        document.getElementById('modal-add').classList.remove('hidden');
+        document.getElementById('inp-word').focus();
+      });
+
+      document.getElementById('btn-open-dict').addEventListener('click', () => {
+        renderDictionaryList();
+        document.getElementById('modal-dict').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('modal-add').classList.add('hidden');
+          document.getElementById('modal-dict').classList.add('hidden');
+        });
+      });
+
+      // Close modal on backdrop click
+      ['modal-add', 'modal-dict'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) e.target.classList.add('hidden');
+        });
+      });
+
+      // Continue session modal
+      document.getElementById('btn-continue-session').addEventListener('click', () => {
+        document.getElementById('modal-session').classList.add('hidden');
+        updateStatsUI();
+      });
+
+      // Add word form submit
+      document.getElementById('form-add-word').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const word = document.getElementById('inp-word').value.trim();
+        const translation = document.getElementById('inp-trans').value.trim();
+        const category = document.getElementById('inp-cat').value;
+        const note = document.getElementById('inp-note').value.trim();
+        const example_en = document.getElementById('inp-ex-en').value.trim();
+        const example_ru = document.getElementById('inp-ex-ru').value.trim();
+
+        if (!word || !translation) return;
+
+        const newCard = {
+          id: 'u_' + Date.now(),
+          word,
+          note,
+          translation,
+          example_en,
+          example_ru,
+          category,
+          status: 'new'
+        };
+
+        state.words.unshift(newCard);
+        saveWords();
+        e.target.reset();
+        document.getElementById('modal-add').classList.add('hidden');
+
+        // Immediately show newly added card
+        state.currentCard = newCard;
+        state.quizAnswered = false;
+        state.flipRevealed = false;
+        state.showExample = false;
+        renderCurrentCard();
+        showToast('✨', `Добавлено: ${word}`);
+      });
+
+      // Dictionary search & status filter
+      document.getElementById('dict-search').addEventListener('input', renderDictionaryList);
+      document.getElementById('dict-filter-cat').addEventListener('change', renderDictionaryList);
+      document.getElementById('dict-filter-status').addEventListener('change', renderDictionaryList);
+
+      // Export / Import / Reset
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+      document.getElementById('inp-import-json').addEventListener('change', (e) => {
+        if (e.target.files[0]) {
+          importJSON(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      const resetBtn = document.getElementById('btn-reset-progress');
+      resetBtn.addEventListener('click', () => {
+        if (!state.resetConfirmPending) {
+          state.resetConfirmPending = true;
+          resetBtn.textContent = 'Точно сбросить?';
+          setTimeout(() => {
+            state.resetConfirmPending = false;
+            resetBtn.textContent = 'Сброс прогресса';
+          }, 3000);
+          return;
+        }
+        state.words.forEach(w => w.status = 'new');
+        state.sessionCount = 0;
+        state.resetConfirmPending = false;
+        resetBtn.textContent = 'Сброс прогресса';
+        saveWords();
+        renderDictionaryList();
+        pickNextCard();
+        showToast('🔄', 'Прогресс сброшен');
+      });
+
+      // Desktop Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        // Ignore shortcuts when typing in an input/select
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          if (state.mode === 'flip' && !state.flipRevealed) {
+            revealFlipCard();
+          } else if (state.currentCard) {
+            speakText(state.currentCard.word);
+          }
+        } else if (e.key.toLowerCase() === 's') {
+          if (state.currentCard) speakText(state.currentCard.word);
+        } else if (e.key.toLowerCase() === 'e') {
+          state.showExample = !state.showExample;
+          els.cardExampleBox.classList.toggle('hidden', !state.showExample);
+        } else if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          if (state.mode === 'quiz') {
+            const btns = els.quizOptions.querySelectorAll('.quiz-opt-btn');
+            if (btns[idx]) btns[idx].click();
+          } else if (state.mode === 'flip' && state.flipRevealed) {
+            if (idx === 0) rateFlipCard(false);
+            if (idx === 1) rateFlipCard(true);
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      els.toastIcon.textContent = icon;
+      els.toastMsg.textContent = msg;
+      els.toast.classList.remove('opacity-0', 'translate-y-2');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+        els.toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // Start on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
